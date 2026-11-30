@@ -108,6 +108,12 @@ class ProsperDeviceActivityMonitor: DeviceActivityMonitor {
         logger.notice("Threshold reached — event: \(event.rawValue, privacy: .public), activity: \(activity.rawValue, privacy: .public)")
         sweepExpiredBlockIfNeeded()
 
+        // Used today (UX-33): note it for the app's list, nothing more.
+        if activity == SeenToday.activityName {
+            SeenToday.record(event)
+            return
+        }
+
         guard activity == PersistenceConfig.wasteActivityName else { return }
         // A silent marker for the user's other devices (M7.3): note it, nothing more.
         if let minutes = WasteMarkLog.minutes(for: event) {

@@ -2,11 +2,10 @@ import SwiftUI
 import SwiftData
 import DeviceActivity
 
-/// Today — the approved Aurora dashboard (UX-10). The hero four-class balance is
-/// now live: the ProsperReport extension classifies real Screen Time by the
-/// user's labels (UX-9/E2.5b) and renders it via `DeviceActivityReport`. Streak
-/// and milestone are real (UX-13). The "Plan a focus block" action opens the
-/// block flow. Reference: docs/design/approved-prosper/HANDOFF.md.
+/// Today (UX-10, simplified in UX-32): today's ring, then the two moves the app
+/// is for, Label and Lock now, then the streak as the reward. The ring is live:
+/// the ProsperReport extension classifies real Screen Time by the user's labels
+/// (UX-9/E2.5b). Ranges, insights and the rest live on Insights.
 struct DashboardView: View {
     var onResumeSetup: () -> Void = {}
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -16,8 +15,6 @@ struct DashboardView: View {
     @Query(sort: \BlockSession.startedAt, order: .reverse) private var sessions: [BlockSession]
     @Query private var allSettings: [UserSettings]
 
-    enum Range: Hashable { case day, week }
-    @State private var range: Range = .day
     @State private var showCreateBlock = false
     @State private var showClassify = false
     @State private var pendingPrefill: BlockPrefill?
@@ -41,11 +38,6 @@ struct DashboardView: View {
             || s.restSelectionData != nil || !s.restDomains.isEmpty
     }
 
-    /// Filter for the selected range, passed to the live `DeviceActivityReport`.
-    private var balanceFilter: DeviceActivityFilter {
-        range == .day ? UsageReportFilter.today() : UsageReportFilter.lastSevenDays()
-    }
-
     /// A fingerprint of the current four-class labels. The `.todayBalance` report
     /// is rendered by the ProsperReport extension in a separate process and iOS
     /// caches it by `(context, filter)` — `SharedClassification.load()` only runs
@@ -64,13 +56,12 @@ struct DashboardView: View {
     // MARK: - Real focus streak (UX-13)
 
     /// Genuine focus sessions only — completed *and* at least the meaningful
-    /// minimum (UX-21). A short trial block never counts toward the streak or the
-    /// milestone, so both mean something and the numbers are true.
+    /// minimum (UX-21). A short trial block never counts toward the streak, so
+    /// it means something and the numbers are true.
     private var focusSessions: [BlockSession] {
         sessions.filter { $0.countsAsFocus }
     }
     private var completedCount: Int { focusSessions.count }
-    private var milestoneTarget: Int { ((completedCount / 10) + 1) * 10 }
 
     private func dayHasSession(_ day: Date) -> Bool {
         let cal = Calendar.current
@@ -117,53 +108,40 @@ struct DashboardView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    brandRow
-                    headline
+                VStack(alignment: .leading, spacing: 16) {
+                    header
+
+                    if let settings, !settings.hasCompletedSetup {
+                        setupCard
+                    }
+
+                    // First on the screen: the two moves the app is for.
+                    actions
 
                     // E10.1: tonight's question, or the winning streak.
                     if checkIn.isEnabled {
                         NightlyCheckInCard()
                     }
 
-                    AuroraSegmented(
-                        // "Last 7 days", not "This week": the filter is a rolling
-                        // seven days, while the streak strip below shows the
-                        // calendar week — one label must not mean two spans (QA-9).
-                        options: [(.day, "Today"), (.week, "Last 7 days")],
-                        selection: $range
-                    )
-
-                    if let settings, !settings.hasCompletedSetup {
-                        setupCard
+                    if let session = activeSession {
+                        activeBlockCard(session)
                     }
 
                     heroCard
-                    labelDayRow
 
                     // M7.5: the Mac's day, from the user's iCloud account.
                     ForEach(connected.devices) { device in
                         RemoteDeviceCard(device: device)
                     }
 
-                    insightSpotlight
-
-                    if let session = activeSession {
-                        activeBlockCard(session)
-                    } else {
-                        streakSection
-                        // Only when a streak already exists: the empty-state streak
-                        // card already carries a "Plan a focus block" CTA, so showing
-                        // this second identical CTA would duplicate it (QA-2).
-                        if completedCount > 0 {
-                            OpportunityCard(
-                                eyebrow: "Make room for what matters",
-                                headline: "Protect time for what you value.",
-                                evidence: "Choose a focus block to lock your distractions for a set stretch.",
-                                onPlan: startPlan
-                            )
-                        }
-                        milestoneRow
+                    // The reward, once there is one to show. Before the first
+                    // lock the Lock now button is the whole ask (UX-32).
+                    if completedCount > 0 {
+                        StreakStrip(
+                            title: "\(currentStreak)-day focus streak",
+                            days: weekDays,
+                            onGoal: {}
+                        )
                     }
                 }
                 .padding(.horizontal, 20)
@@ -180,42 +158,31 @@ struct DashboardView: View {
 
     // MARK: - Header
 
-    private var brandRow: some View {
-        HStack {
-            // The shipping name, as on the home screen and in the store.
-            // "Prosper" is only the project/repo name (QA-9, REL-14).
-            Text("STOLEN GLANCE")
-                .scaledFont(12, weight: .semibold)
-                .tracking(2)
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(Date.now.formatted(.dateTime.weekday(.wide).month().day()).uppercased())
+                .labelCaps()
+            Text("Today")
+                .scaledFont(30, weight: .semibold)
                 .foregroundStyle(ProsperColor.ink)
-            Spacer()
-            Image(systemName: "sparkles").foregroundStyle(ProsperColor.accent)
+                .accessibilityAddTraits(.isHeader)
         }
-    }
-
-    private var headline: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text("Your time.")
-                .foregroundStyle(ProsperColor.ink)
-            Text("More intentional.")
-                .foregroundStyle(ProsperColor.accent)
-        }
-        .font(.system(size: 30, weight: .semibold))
     }
 
     // MARK: - Hero
 
     /// Live balance: the report extension classifies real Screen Time and renders
     /// the waste-first hero (`TodayHeroReportView`). The app never sees the raw
-    /// numbers — it just hosts the extension inside the Aurora card.
+    /// numbers — it just hosts the extension inside the Aurora card. Today
+    /// only: the ranges live on Insights (UX-32).
     private var heroCard: some View {
         AuroraHeroCard {
-            UsageReportView(filter: balanceFilter, context: .todayBalance)
-                // Re-embed on a range change, any classification edit, or a new
-                // day, so the extension re-runs makeConfiguration instead of
-                // serving iOS's cached (context, filter) result. See
-                // `classificationSignature` and `ReportDayTracker` (QA-9).
-                .id("\(range)-\(classificationSignature)-\(dayKey)")
+            UsageReportView(filter: UsageReportFilter.today(), context: .todayBalance)
+                // Re-embed on any classification edit or a new day, so the
+                // extension re-runs makeConfiguration instead of serving iOS's
+                // cached (context, filter) result. See `classificationSignature`
+                // and `ReportDayTracker` (QA-9).
+                .id("\(classificationSignature)-\(dayKey)")
                 // DeviceActivityReport renders in a separate process and does not
                 // report its content height back to us; inside this ScrollView the
                 // frame is the only thing reserving space (QA-7). It grows with
@@ -224,84 +191,64 @@ struct DashboardView: View {
         }
     }
 
-    /// The selected range's ranked insight(s) (E7.0). The ProsperReport extension computes them
-    /// from raw usage and renders the cards; we reserve a fixed height because the
-    /// hosted report does not report its own size (same constraint as the hero).
-    private var insightSpotlight: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            // Names the range the card is actually built from (QA-9).
-            Text(range == .day ? "Today's insight" : "Insight · last 7 days").labelCaps()
-            InsightSpotlightHost(filter: balanceFilter)
-                .id("insights-\(range)-\(dayKey)")
-                // Sized for a three-line headline and two-line evidence at the
-                // card's Dynamic Type cap (InsightsReportView.maxTypeSize,
-                // xLarge); 140pt clipped long app names at large text (QA-9).
-                .frame(minHeight: 170, alignment: .top)
+    // MARK: - The two things to do (UX-32)
+
+    /// At the top of Today, the two moves the app is for: say what an app is, and
+    /// close off the distracting ones. Both one tap from Today. Lock now opens
+    /// the one lock sheet with the block list already in it, then a hold.
+    private var actions: some View {
+        HStack(spacing: 10) {
+            actionTile(
+                hasAnyClassification ? "Label" : "Label apps",
+                caption: hasAnyClassification ? "Where it went" : "Start here",
+                symbol: "tag.fill",
+                filled: !hasAnyClassification
+            ) { showClassify = true }
+            .accessibilityHint("Label each app and site Distracting, Productive or Rest.")
+
+            if activeSession == nil {
+                actionTile(
+                    "Lock now",
+                    caption: hasWasteList ? "Your block list" : "Choose what",
+                    symbol: "lock.fill",
+                    filled: hasAnyClassification
+                ) { startPlan() }
+                .accessibilityHint("Opens the lock sheet. Locking takes a hold and cannot be undone.")
+            }
         }
     }
 
-    /// Always under the hero: the ring says how the day split, this opens the
-    /// list behind it and the labels (UX-29). Before anything is labelled it
-    /// is the ask; afterwards it is the way back in.
-    private var labelDayRow: some View {
-        Button { showClassify = true } label: {
-            HStack(spacing: 12) {
-                Image(systemName: "tag.fill")
-                    .scaledFont(15, weight: .semibold)
-                    .foregroundStyle(ProsperColor.accent)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(hasAnyClassification ? "See where the hours went" : "Label your apps")
-                        .scaledFont(15, weight: .semibold)
-                        .foregroundStyle(ProsperColor.ink)
-                    Text(hasAnyClassification
-                        ? "Every app and site, and whether it was distracting or productive."
-                        : "Say what is distracting and what is productive, so the numbers above become yours.")
+    private func actionTile(
+        _ title: String, caption: String, symbol: String, filled: Bool,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: 10) {
+                Image(systemName: symbol)
+                    .scaledFont(17, weight: .semibold)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(title)
+                        .scaledFont(16, weight: .semibold)
+                    Text(caption)
                         .scaledFont(12)
-                        .foregroundStyle(ProsperColor.ink2)
-                        .fixedSize(horizontal: false, vertical: true)
+                        .opacity(0.8)
                 }
-                Spacer()
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(ProsperColor.accent)
+                Spacer(minLength: 0)
             }
-            .padding(16)
+            .foregroundStyle(filled ? ProsperColor.onAccent : ProsperColor.ink)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(ProsperColor.surface)
+            .background(filled ? ProsperColor.accent : ProsperColor.surface)
             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(ProsperColor.line, lineWidth: 1)
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .strokeBorder(filled ? .clear : ProsperColor.line, lineWidth: 1)
             }
+            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
         .buttonStyle(.plain)
-    }
-
-    // MARK: - Streak / milestone (real, from completed sessions)
-
-    @ViewBuilder
-    private var streakSection: some View {
-        if completedCount == 0 {
-            OpportunityCard(
-                eyebrow: "Focus streak",
-                headline: "Start your first focus session.",
-                evidence: "Finish a focus block of at least 15 minutes to earn a day. Short trial blocks don't count — the streak only means something if it's real.",
-                ctaTitle: "Plan a focus block",
-                onPlan: startPlan
-            )
-        } else {
-            StreakStrip(
-                title: "\(currentStreak)-day focus streak",
-                days: weekDays,
-                onGoal: {}
-            )
-        }
-    }
-
-    @ViewBuilder
-    private var milestoneRow: some View {
-        if completedCount > 0 {
-            MilestoneRow(completed: completedCount, target: milestoneTarget)
-        }
     }
 
     // MARK: - Active block

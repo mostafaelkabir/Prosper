@@ -12,6 +12,7 @@
 		03AF6B431ACE56BF0BD3A7D2 /* ProsperShieldActionExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB757601A375B301E912825A /* ProsperShieldActionExtension.swift */; };
 		03F11C0262E7DD87CB1BD330 /* InstallWindowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 208C9AB194B6A9A3D79BDE3F /* InstallWindowTests.swift */; };
 		046C75369B193B1C7D4D2403 /* LockExitCopy.swift in Sources */ = {isa = PBXBuildFile; fileRef = D527D0E0C55EC884D552F557 /* LockExitCopy.swift */; };
+		051E644CA1C82A53FEEE9DD0 /* SeenTodayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE5FC39F73E501226BA270DA /* SeenTodayTests.swift */; };
 		067CF341E649C71A4F150FCC /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 4AF67A965E96E1E1DF05935A /* PrivacyInfo.xcprivacy */; };
 		079C061CEB172DF50D1A3968 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = E7B7D57E404A015531D5E173 /* PrivacyInfo.xcprivacy */; };
 		0A23304CCB1A4DD43D525D35 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7EBF54D980A6B527089111C /* RootView.swift */; };
@@ -33,6 +34,7 @@
 		26475C206A82AEF97932A0D9 /* DataReset.swift in Sources */ = {isa = PBXBuildFile; fileRef = 935508F248C2264EECC3FF3C /* DataReset.swift */; };
 		29506CB04BC5541E6FC79E5F /* PlatformCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDE1515CE25AA74966B1AA1F /* PlatformCatalog.swift */; };
 		2B3A28923BE3347BEEA977F3 /* LabelLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = E031F460F0AE659A8B585B18 /* LabelLink.swift */; };
+		2B8E3BD42E1B33C013D382ED /* LoosenToggle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82494EF1C65E433C04829400 /* LoosenToggle.swift */; };
 		2C3BC7D8754331FDB8008003 /* ProsperReportExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89DF7522319D26BE76512424 /* ProsperReportExtension.swift */; };
 		2D78E82C5DECF068101ED8D6 /* ReportContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DE8A4C6525B1024CC685F3B /* ReportContext.swift */; };
 		2D898F79E75A4D8F0425E461 /* ProsperColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20D2169B119E76ABAC5A76FD /* ProsperColor.swift */; };
@@ -54,6 +56,7 @@
 		3AF1F2A254EBD1DE5AED807B /* SharedClassification.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3B1BEF5D973DD03548CDAB0 /* SharedClassification.swift */; };
 		3BEFFA49270E13B9B59BA268 /* ProsperMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25924556E992D9853F926D09 /* ProsperMacApp.swift */; };
 		3C48B5F9E8FEE6836CF31293 /* LockExitCopy.swift in Sources */ = {isa = PBXBuildFile; fileRef = D527D0E0C55EC884D552F557 /* LockExitCopy.swift */; };
+		3D7D267A5A6F558BE069912A /* ChartMotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD9E830E91D621D5804AFA55 /* ChartMotion.swift */; };
 		3DDDF02502063707F3B8B5C6 /* InsightEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 071EA35FC7FB8558AEFC887C /* InsightEngine.swift */; };
 		3E0E0058D9A254CBA3A1BD6C /* BlockDomain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11E868A17200694E814150C7 /* BlockDomain.swift */; };
 		406257CF91A5F7AFFD0042CE /* CloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46B22F794056685B0173E0DA /* CloudSync.swift */; };
@@ -62,7 +65,6 @@
 		40D4513C43B9F4003B3376F5 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F279C7E3F46842EF9E6B27C /* SettingsView.swift */; };
 		419BBC0853202CC60CCEAD04 /* PlatformCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDE1515CE25AA74966B1AA1F /* PlatformCatalog.swift */; };
 		41C610CDBF9CCFFD670BC46C /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFACE2278EF03B1040757C49 /* main.swift */; };
-		42415CD7FD620E661356AF40 /* AttentionViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5057E61AF97D452708F1345C /* AttentionViews.swift */; };
 		428114169845C3BD1F42D13F /* ProsperShieldConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F846C2B43899A6F1E4B4582 /* ProsperShieldConfiguration.swift */; };
 		42C5F5D370C260000DA0D6AA /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FB85F3DB073AD1A1260242F /* Components.swift */; };
 		43C54EF4DE40026B1F26D20B /* PersistenceConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24BB3FFB5573A0715BC77E1A /* PersistenceConfig.swift */; };
@@ -113,12 +115,14 @@
 		7891767EED6D7739734576F0 /* InstallWindowService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4D0304E40C6D3D2B2E06FD1 /* InstallWindowService.swift */; };
 		793E6B1F0F13A28B6115AFF2 /* WarningEscalation.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4785AFA626F9A90CBD3D6BC /* WarningEscalation.swift */; };
 		79E0C9853FB44F9CB360FDBE /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4097F8E71EB51F2DB41453F6 /* main.swift */; };
+		7C93C2C16D675E56EF71F9A0 /* SeenTodayMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = E946E610A8B1D60091A97AEE /* SeenTodayMonitor.swift */; };
 		7E8B34A15CBD58454B62E468 /* LockTargetRows.swift in Sources */ = {isa = PBXBuildFile; fileRef = E39020E26FBCAFBBFF3D9AC5 /* LockTargetRows.swift */; };
 		7EB909D943BA14898A14349B /* AdultDomainList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73B57ED913CDED3867D8E3A2 /* AdultDomainList.swift */; };
 		7ED570DF2BB70D62A180ABFE /* AdultDomainList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73B57ED913CDED3867D8E3A2 /* AdultDomainList.swift */; };
 		7FC5A7B053217B1624A9A02E /* HabitComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1AA96CDEAFCB0D075B0A442 /* HabitComponents.swift */; };
 		8057A58A77FEB23B7E497E79 /* ProsperComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9314AE9A9C3D53B04778361F /* ProsperComponents.swift */; };
 		80BE6AEA393AA35702434B88 /* HourlyHeatmapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE0562E1D5F56A496C65A575 /* HourlyHeatmapView.swift */; };
+		80E2CFC64FEAA44BFD95E33E /* HabitComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1AA96CDEAFCB0D075B0A442 /* HabitComponents.swift */; };
 		84860347C477D56A98EA728E /* ProsperColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20D2169B119E76ABAC5A76FD /* ProsperColor.swift */; };
 		84911D8643111011B7AD7091 /* CreateBlockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95C798094F2F921F57D4E9DA /* CreateBlockView.swift */; };
 		853B22820FDACA330350A95D /* AuroraComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBE6DA47D979165CC918A89E /* AuroraComponents.swift */; };
@@ -146,7 +150,6 @@
 		9A62373CE49096EBA693B2E9 /* WarningLevelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FDD526DB1A1B2B9440E486E /* WarningLevelTests.swift */; };
 		9A8DB93EE8E27B05A6E2A252 /* SharedBlockState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A3117ABCA17D288AC92D620 /* SharedBlockState.swift */; };
 		9BD78A31EBDD41C4CDDD200B /* UnblockSchedule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73A41F4E57173A9C17715B06 /* UnblockSchedule.swift */; };
-		9C156748E46C031230501B97 /* InsightSpotlightHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78EC67B48BC3EEEC96B70271 /* InsightSpotlightHost.swift */; };
 		9E5BA5877921BA559EF70E2C /* CoreExports.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF00BD105719ADF5B27514F4 /* CoreExports.swift */; };
 		9F83DBA9E981A08AC3AF51BC /* LabelDayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C1039C3F3DED7F1B0EA02AD /* LabelDayView.swift */; };
 		A098D783F01FD7E686FFE909 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74EF1BA9DD8B110676DBE404 /* DashboardView.swift */; };
@@ -155,6 +158,7 @@
 		A1A4FA5F692A0EF60E0C3C29 /* InsightsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49A2F944B0B3CA07ED895231 /* InsightsView.swift */; };
 		A324D9560F9D546F013A149C /* InsightAndFormattingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3497187E783594907E0D1987 /* InsightAndFormattingTests.swift */; };
 		A396AF1304912E15EAE42ACB /* ScheduledLockService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 425BCD169C0F914FAA06A6DA /* ScheduledLockService.swift */; };
+		A3AC94C58947C091F80016C4 /* GlanceMark.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10F6E1C4157117DC9C33485B /* GlanceMark.swift */; };
 		A502CD33B796140AD47DB9AC /* UnblockSchedule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73A41F4E57173A9C17715B06 /* UnblockSchedule.swift */; };
 		A5BA1AFA93134336A0798055 /* BlockDomain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11E868A17200694E814150C7 /* BlockDomain.swift */; };
 		A5EAFF3CA15B28677E0A7F8F /* WarningEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 943E53DA14521BE1FDA1AACE /* WarningEvent.swift */; };
@@ -169,6 +173,7 @@
 		AF6DED0458ECDD6A0153A926 /* AdultContentGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A122C82DE37D4135B96EDE8 /* AdultContentGuard.swift */; };
 		B042A7E2F38972E5D120C790 /* UsageSampler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 329678310127593F1550AB57 /* UsageSampler.swift */; };
 		B04B824C75671EDD7F2E65FD /* ConnectedComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78508BB1474F52320F16A4AC /* ConnectedComponents.swift */; };
+		B0CFE578900FC5BAC7D0189D /* LockComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F25C5A89EC5E58636D2C353 /* LockComponents.swift */; };
 		B1C7D38F87E1FFD7F749C780 /* AdultDomains.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F5C6C2CDF5161016ECC4350 /* AdultDomains.swift */; };
 		B2E4AD5CF1565AD223D68F7D /* AdultDomains.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F5C6C2CDF5161016ECC4350 /* AdultDomains.swift */; };
 		B314DE5C77EA82DC023E1753 /* SyncStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2566377A70131886ED394A20 /* SyncStore.swift */; };
@@ -186,6 +191,7 @@
 		C62350679C024BFD52F1F4B0 /* NightlyCheckInSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A0DA94C05E5A0142BC777E2 /* NightlyCheckInSettingsView.swift */; };
 		C7750BF7E71A142D3434534A /* InstallWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 747EB3F1DA1FFF265D2B9310 /* InstallWindow.swift */; };
 		C841E7987E40EA05DEEE955D /* SnapshotRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85C6B8E7DFFD0C5FD72F8C7C /* SnapshotRenderer.swift */; };
+		C8F58173479351634B153A41 /* BrandLogos.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 598D61B20E99F163D7BC83F2 /* BrandLogos.xcassets */; };
 		C8FDD09917FE7507FE2DABDB /* HourlyUsage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B5141688CAF1B41179C2C0A /* HourlyUsage.swift */; };
 		C9B921E02F7670AED35E7057 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 8207DF2CE8C728636D9D11BC /* PrivacyInfo.xcprivacy */; };
 		D02612A4A4FD2C8F9B20EBF2 /* com.mostafa.prosper.mac.agent.plist in CopyFiles */ = {isa = PBXBuildFile; fileRef = 10024DFBE65A2D39D3179C2E /* com.mostafa.prosper.mac.agent.plist */; };
@@ -198,6 +204,7 @@
 		D680F5699C97E44818731489 /* StatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A5392C1BFA98EA99B7C63B /* StatsView.swift */; };
 		D6E283551BD33536E30B70CA /* AddToLockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EE3998A79E6D9D942968FA2 /* AddToLockView.swift */; };
 		D72C75CE46AA8C8DE8E2063A /* DayLedgerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F3A201724CAEB52AFAA4F43 /* DayLedgerTests.swift */; };
+		D7BC3CABD05073BD45FA97FF /* GlanceGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 710826DCEE13F9518628662D /* GlanceGeometry.swift */; };
 		D8207B01E4E77D1B5BEBB71F /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C72AD9387F5DEB57CF802404 /* MainTabView.swift */; };
 		DE67D5BA0B03001A1CB3F7C1 /* DayLedger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5960C99504B61FC8D5D189CC /* DayLedger.swift */; };
 		DF776A90C2D193EAEEF37BBB /* HoldTestHarness.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4759EA9BD38984E17CE8B26B /* HoldTestHarness.swift */; };
@@ -207,6 +214,8 @@
 		E181AC208F46DDDC7FA9B416 /* WasteDefaults.swift in Sources */ = {isa = PBXBuildFile; fileRef = 604F59012226527965BFA6C3 /* WasteDefaults.swift */; };
 		E1949583E17CCBE8DF4EBCF0 /* InsightsScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC1A493EE7C83D337D809A21 /* InsightsScene.swift */; };
 		E315121C4972ADD63B4687AA /* TimeClass.swift in Sources */ = {isa = PBXBuildFile; fileRef = DADF81A727C436E0D8EBEDFF /* TimeClass.swift */; };
+		E3FBC8D21CD1CFF1CB84D781 /* WarningsSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 997048B41BB23D637589E93A /* WarningsSettingsView.swift */; };
+		E51CCBAA376E6F1B320578AF /* SeenToday.swift in Sources */ = {isa = PBXBuildFile; fileRef = 320E62732F93C0EBB3EA3325 /* SeenToday.swift */; };
 		E614E0741C4A650CFEADB73F /* NightlyCheckInTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48DAF826595EED85C8C1BD65 /* NightlyCheckInTests.swift */; };
 		E624A084FD30737F61F4F455 /* ProsperColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20D2169B119E76ABAC5A76FD /* ProsperColor.swift */; };
 		E69DA3552390E13D27E0858B /* ProsperDeviceActivityMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8638C190118F7D4F78AEC1A /* ProsperDeviceActivityMonitor.swift */; };
@@ -224,6 +233,7 @@
 		F51354BDC478A3C6E868C199 /* InsightsReportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB3332376609E00896D14B23 /* InsightsReportView.swift */; };
 		F5869FCA097B8AF9D7CC6FF4 /* PlatformCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDE1515CE25AA74966B1AA1F /* PlatformCatalog.swift */; };
 		F6618F8C7DA29EB13F02410D /* GlanceGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 710826DCEE13F9518628662D /* GlanceGeometry.swift */; };
+		F7E6BF9EF71359FB8BCD8F3C /* SeenToday.swift in Sources */ = {isa = PBXBuildFile; fileRef = 320E62732F93C0EBB3EA3325 /* SeenToday.swift */; };
 		F85E3CA32F3568D43314F157 /* SyncModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = B52964973BCCAAC604A7EB17 /* SyncModels.swift */; };
 		F9CDD7E1FEB4B48E34BB68CF /* Enforcer.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0388E7FC8692B7C6FAFB06C /* Enforcer.swift */; };
 		FA331E3D4B6A2C91716BD81B /* SharedBlockState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A3117ABCA17D288AC92D620 /* SharedBlockState.swift */; };
@@ -382,6 +392,7 @@
 		2C648096F2236C1D2415DB68 /* UserSettingsClassification.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserSettingsClassification.swift; sourceTree = "<group>"; };
 		2F6097C2D9290669E75B532A /* DayLedgerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayLedgerView.swift; sourceTree = "<group>"; };
 		316CCDE7E2CCA853010B9103 /* AgentSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentSync.swift; sourceTree = "<group>"; };
+		320E62732F93C0EBB3EA3325 /* SeenToday.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeenToday.swift; sourceTree = "<group>"; };
 		328D6AEF1BCB5C897D6B23CE /* ProsperTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = ProsperTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		329678310127593F1550AB57 /* UsageSampler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageSampler.swift; sourceTree = "<group>"; };
 		33BE34C506C573A152FEDA2A /* NightlyCheckInCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightlyCheckInCard.swift; sourceTree = "<group>"; };
@@ -408,7 +419,6 @@
 		4D3EA14CE9B819D67F0F57E0 /* ScheduleEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleEditorView.swift; sourceTree = "<group>"; };
 		4EE3998A79E6D9D942968FA2 /* AddToLockView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddToLockView.swift; sourceTree = "<group>"; };
 		4F3A201724CAEB52AFAA4F43 /* DayLedgerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayLedgerTests.swift; sourceTree = "<group>"; };
-		5057E61AF97D452708F1345C /* AttentionViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttentionViews.swift; sourceTree = "<group>"; };
 		553A77A8345BE07979522611 /* PhoneSyncBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneSyncBuilder.swift; sourceTree = "<group>"; };
 		5960C99504B61FC8D5D189CC /* DayLedger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayLedger.swift; sourceTree = "<group>"; };
 		598D61B20E99F163D7BC83F2 /* BrandLogos.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = BrandLogos.xcassets; sourceTree = "<group>"; };
@@ -434,11 +444,11 @@
 		7647CA969CEE0A3F6F293AA3 /* Prosper.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Prosper.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		78508BB1474F52320F16A4AC /* ConnectedComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectedComponents.swift; sourceTree = "<group>"; };
 		787F80B30CAB4A7432226247 /* ProsperReport.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.extensionkit-extension"; includeInIndex = 0; path = ProsperReport.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-		78EC67B48BC3EEEC96B70271 /* InsightSpotlightHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsightSpotlightHost.swift; sourceTree = "<group>"; };
 		7903ABFFBDF50D0A9F253CCA /* ProsperMacFilter.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ProsperMacFilter.entitlements; sourceTree = "<group>"; };
 		7A0DA94C05E5A0142BC777E2 /* NightlyCheckInSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightlyCheckInSettingsView.swift; sourceTree = "<group>"; };
 		7FB85F3DB073AD1A1260242F /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
 		8207DF2CE8C728636D9D11BC /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		82494EF1C65E433C04829400 /* LoosenToggle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoosenToggle.swift; sourceTree = "<group>"; };
 		85C6B8E7DFFD0C5FD72F8C7C /* SnapshotRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotRenderer.swift; sourceTree = "<group>"; };
 		864785C9A520785BE230D584 /* UsageNumbersTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageNumbersTests.swift; sourceTree = "<group>"; };
 		88EBE86682D36CA62D3AEF11 /* DNSProxyProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DNSProxyProvider.swift; sourceTree = "<group>"; };
@@ -454,6 +464,7 @@
 		94B1FC755C5BA9DFBB966C24 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		95C798094F2F921F57D4E9DA /* CreateBlockView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateBlockView.swift; sourceTree = "<group>"; };
 		96A3CDD7E27DD1E3A84C79AC /* ProsperMacAgent.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ProsperMacAgent.entitlements; sourceTree = "<group>"; };
+		997048B41BB23D637589E93A /* WarningsSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WarningsSettingsView.swift; sourceTree = "<group>"; };
 		9A3D80F3BB1484E35E5AA7C9 /* UserSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserSettings.swift; sourceTree = "<group>"; };
 		9C1039C3F3DED7F1B0EA02AD /* LabelDayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabelDayView.swift; sourceTree = "<group>"; };
 		9D582400D26C3672F0EEB21B /* ProsperMac.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ProsperMac.entitlements; sourceTree = "<group>"; };
@@ -504,6 +515,7 @@
 		E39020E26FBCAFBBFF3D9AC5 /* LockTargetRows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockTargetRows.swift; sourceTree = "<group>"; };
 		E7B7D57E404A015531D5E173 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		E8091D8D8CE32952E1044E15 /* QuickBlockPresets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickBlockPresets.swift; sourceTree = "<group>"; };
+		E946E610A8B1D60091A97AEE /* SeenTodayMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeenTodayMonitor.swift; sourceTree = "<group>"; };
 		EBA48729E878E058C7A790F7 /* InterventionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InterventionView.swift; sourceTree = "<group>"; };
 		EDBD8B9C4ABB995B46105FC7 /* ScreenGuard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenGuard.swift; sourceTree = "<group>"; };
 		EE5638E38E6EF1698733D6C4 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -517,6 +529,7 @@
 		FCE86A244991500CE0C12F76 /* SelectionChips.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectionChips.swift; sourceTree = "<group>"; };
 		FD12A34E4E10988A8385B8E7 /* AdultContentGuardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdultContentGuardView.swift; sourceTree = "<group>"; };
 		FD81363CEE9AFA44997EAE05 /* NotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationService.swift; sourceTree = "<group>"; };
+		FE5FC39F73E501226BA270DA /* SeenTodayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeenTodayTests.swift; sourceTree = "<group>"; };
 		FF9D4872F6C040F6DFF6B18A /* ProsperShieldAction.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = ProsperShieldAction.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		FFACE2278EF03B1040757C49 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -623,6 +636,7 @@
 				9C1039C3F3DED7F1B0EA02AD /* LabelDayView.swift */,
 				7A0DA94C05E5A0142BC777E2 /* NightlyCheckInSettingsView.swift */,
 				70907B88A840AC6A25FAA3B6 /* SettingsView.swift */,
+				997048B41BB23D637589E93A /* WarningsSettingsView.swift */,
 			);
 			path = Settings;
 			sourceTree = "<group>";
@@ -630,7 +644,6 @@
 		15D9D77527EBF9C7D3DB825F /* Views */ = {
 			isa = PBXGroup;
 			children = (
-				5057E61AF97D452708F1345C /* AttentionViews.swift */,
 				7FB85F3DB073AD1A1260242F /* Components.swift */,
 				49A2F944B0B3CA07ED895231 /* InsightsView.swift */,
 				12967D80A138F5D3F8C20F05 /* LockView.swift */,
@@ -840,7 +853,6 @@
 			isa = PBXGroup;
 			children = (
 				74EF1BA9DD8B110676DBE404 /* DashboardView.swift */,
-				78EC67B48BC3EEEC96B70271 /* InsightSpotlightHost.swift */,
 				33BE34C506C573A152FEDA2A /* NightlyCheckInCard.swift */,
 			);
 			path = Dashboard;
@@ -863,6 +875,7 @@
 			isa = PBXGroup;
 			children = (
 				E39020E26FBCAFBBFF3D9AC5 /* LockTargetRows.swift */,
+				82494EF1C65E433C04829400 /* LoosenToggle.swift */,
 				AA69D8738643FA951B8746F2 /* OfferToSchedules.swift */,
 				FCE86A244991500CE0C12F76 /* SelectionChips.swift */,
 				49DF880999A6B64D78F34EFA /* SitePickerSheet.swift */,
@@ -887,6 +900,7 @@
 				48DAF826595EED85C8C1BD65 /* NightlyCheckInTests.swift */,
 				A2837C2CC0E492090A5ED6D0 /* ReportLayoutTests.swift */,
 				D239C2ADE6F18E0D763BB916 /* ScheduledLockTests.swift */,
+				FE5FC39F73E501226BA270DA /* SeenTodayTests.swift */,
 				8F97CECE146995E981488F34 /* TapToLabelTests.swift */,
 				864785C9A520785BE230D584 /* UsageNumbersTests.swift */,
 				AC89C6D9C4D9E3C4A3876FBA /* WarningDeliveryTests.swift */,
@@ -951,6 +965,8 @@
 				553A77A8345BE07979522611 /* PhoneSyncBuilder.swift */,
 				BB20501D62439DDCE1D6EFF9 /* ScheduledLock.swift */,
 				425BCD169C0F914FAA06A6DA /* ScheduledLockService.swift */,
+				320E62732F93C0EBB3EA3325 /* SeenToday.swift */,
+				E946E610A8B1D60091A97AEE /* SeenTodayMonitor.swift */,
 				4A3117ABCA17D288AC92D620 /* SharedBlockState.swift */,
 				C3B1BEF5D973DD03548CDAB0 /* SharedClassification.swift */,
 				0958B2E2262200B2D52204B0 /* SharedGuardState.swift */,
@@ -1348,6 +1364,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				876077B1BBC0121C305C2056 /* Assets.xcassets in Resources */,
+				C8F58173479351634B153A41 /* BrandLogos.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1438,7 +1455,6 @@
 				80BE6AEA393AA35702434B88 /* HourlyHeatmapView.swift in Sources */,
 				C8FDD09917FE7507FE2DABDB /* HourlyUsage.swift in Sources */,
 				32F0D559291DD554337BAAD9 /* InsightEngine.swift in Sources */,
-				9C156748E46C031230501B97 /* InsightSpotlightHost.swift in Sources */,
 				71C9B13C0501932F059C4879 /* InsightsReportView.swift in Sources */,
 				C7750BF7E71A142D3434534A /* InstallWindow.swift in Sources */,
 				7891767EED6D7739734576F0 /* InstallWindowService.swift in Sources */,
@@ -1450,6 +1466,7 @@
 				8DC829A6B7DAA35A4FB0003D /* LockComponents.swift in Sources */,
 				A19980950F58348A558DF243 /* LockExitCopy.swift in Sources */,
 				7E8B34A15CBD58454B62E468 /* LockTargetRows.swift in Sources */,
+				2B8E3BD42E1B33C013D382ED /* LoosenToggle.swift in Sources */,
 				D8207B01E4E77D1B5BEBB71F /* MainTabView.swift in Sources */,
 				661722E8571C04CB5D93DDAF /* NightlyCheckIn.swift in Sources */,
 				1FD6B070451330BFF366D8BA /* NightlyCheckInCard.swift in Sources */,
@@ -1471,6 +1488,8 @@
 				D5EC2C7BC79F62CDF177F281 /* ScheduledLock.swift in Sources */,
 				A396AF1304912E15EAE42ACB /* ScheduledLockService.swift in Sources */,
 				2F3A4D7AFE1293FD951DCBED /* SchedulesCard.swift in Sources */,
+				E51CCBAA376E6F1B320578AF /* SeenToday.swift in Sources */,
+				7C93C2C16D675E56EF71F9A0 /* SeenTodayMonitor.swift in Sources */,
 				ECFBEE124F69A0D848753447 /* SelectionChips.swift in Sources */,
 				5B3E77F66242484182855F8C /* SettingsView.swift in Sources */,
 				6B0076A9B7912D3E0336326F /* SetupFlowView.swift in Sources */,
@@ -1496,6 +1515,7 @@
 				029D3510A9C4CE28D3C2372E /* WarningEscalation.swift in Sources */,
 				6B7C06440DB423343FE5D07B /* WarningEvent.swift in Sources */,
 				733FFE56124EA7481251B14A /* WarningService.swift in Sources */,
+				E3FBC8D21CD1CFF1CB84D781 /* WarningsSettingsView.swift in Sources */,
 				E181AC208F46DDDC7FA9B416 /* WasteDefaults.swift in Sources */,
 				D5AA7F344A9ADA7B6F1544C6 /* WasteListEditor.swift in Sources */,
 				FBD0F106214A7D526E8EFAEE /* WasteMarkLog.swift in Sources */,
@@ -1535,6 +1555,7 @@
 				E69DA3552390E13D27E0858B /* ProsperDeviceActivityMonitor.swift in Sources */,
 				8EC92C2C57BF14CCEB11813A /* ProsperType.swift in Sources */,
 				54A76A6EC60664D6A176362A /* ScheduledLock.swift in Sources */,
+				F7E6BF9EF71359FB8BCD8F3C /* SeenToday.swift in Sources */,
 				FA331E3D4B6A2C91716BD81B /* SharedBlockState.swift in Sources */,
 				E9E370F6FDEDADF40174F066 /* SyncModels.swift in Sources */,
 				0EB590FFED729F1ACDAD4F86 /* TimeClass.swift in Sources */,
@@ -1560,14 +1581,18 @@
 			buildActionMask = 2147483647;
 			files = (
 				72AA96292B78C93B203D6EBE /* AppModel.swift in Sources */,
-				42415CD7FD620E661356AF40 /* AttentionViews.swift in Sources */,
 				C60DAC22F6BABC82563F25D9 /* AuroraComponents.swift in Sources */,
+				3D7D267A5A6F558BE069912A /* ChartMotion.swift in Sources */,
 				42C5F5D370C260000DA0D6AA /* Components.swift in Sources */,
 				B04B824C75671EDD7F2E65FD /* ConnectedComponents.swift in Sources */,
 				9E5BA5877921BA559EF70E2C /* CoreExports.swift in Sources */,
+				D7BC3CABD05073BD45FA97FF /* GlanceGeometry.swift in Sources */,
+				A3AC94C58947C091F80016C4 /* GlanceMark.swift in Sources */,
+				80E2CFC64FEAA44BFD95E33E /* HabitComponents.swift in Sources */,
 				DF776A90C2D193EAEEF37BBB /* HoldTestHarness.swift in Sources */,
 				A1A4FA5F692A0EF60E0C3C29 /* InsightsView.swift in Sources */,
 				AF32AAA9AACC681CB88856B0 /* InstalledApps.swift in Sources */,
+				B0CFE578900FC5BAC7D0189D /* LockComponents.swift in Sources */,
 				C5BE0C275657ABC4D8328146 /* LockView.swift in Sources */,
 				8057A58A77FEB23B7E497E79 /* ProsperComponents.swift in Sources */,
 				3BEFFA49270E13B9B59BA268 /* ProsperMacApp.swift in Sources */,
@@ -1633,6 +1658,7 @@
 				E614E0741C4A650CFEADB73F /* NightlyCheckInTests.swift in Sources */,
 				8E071129296FFAB9CD681E77 /* ReportLayoutTests.swift in Sources */,
 				D06F45F0A8759135C6DFB507 /* ScheduledLockTests.swift in Sources */,
+				051E644CA1C82A53FEEE9DD0 /* SeenTodayTests.swift in Sources */,
 				3A144FFEC45403895699D3E7 /* TapToLabelTests.swift in Sources */,
 				F361E14EE661762C92FB141C /* UsageNumbersTests.swift in Sources */,
 				5CD04B48EC6C1217891DB315 /* WarningDeliveryTests.swift in Sources */,

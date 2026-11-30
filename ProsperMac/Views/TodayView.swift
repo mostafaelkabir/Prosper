@@ -1,13 +1,19 @@
-import Charts
 import SwiftUI
 
 struct TodayView: View {
     @EnvironmentObject var model: AppModel
+    @Environment(\.snapshotMode) private var snapshotMode
     var openLock: () -> Void
     var openSettings: () -> Void
 
     var body: some View {
         ScreenScroll {
+            if !model.settings.onboarded {
+                // The launch reveal, once, the first time the app is opened.
+                GlanceReveal(markSize: 112, autoplay: !snapshotMode)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 18)
+            }
             if model.needsSetupCard {
                 SetupCard(openSettings: openSettings)
             }
@@ -29,32 +35,12 @@ struct TodayView: View {
 
             if let end = model.lockEndsAt {
                 ActiveLockBanner(endsAt: end, openLock: openLock)
-            } else if let opportunity {
-                OpportunityCard(eyebrow: "Opportunity", headline: opportunity.headline, evidence: opportunity.evidence, onPlan: openLock)
+            } else {
+                LockNowCard(topDistraction: topDistraction, openLock: openLock)
             }
 
             ForEach(model.devices) { device in
                 RemoteDeviceCard(device: device, now: model.now)
-            }
-
-            HStack(spacing: 12) {
-                StatTile(value: "\(model.today.unlocks)", label: "Unlocks")
-                StatTile(value: "\(model.today.opens)", label: "App opens")
-                StatTile(value: firstActive, label: "First active")
-                StatTile(value: longestRun.value, label: "Longest distracting stretch", footnote: longestRun.name)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-
-            if !model.todayAttention.isEmpty {
-                AttentionTiles(report: model.todayAttention, scope: "today")
-            }
-
-            ProsperCard {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("By hour").labelCaps()
-                    HourlyChart(hourly: model.today.hourly, distracting: model.today.hourlyDistracting)
-                        .frame(height: 140)
-                }
             }
 
             ProsperCard {
@@ -65,10 +51,10 @@ struct TodayView: View {
                             .font(.system(size: 13)).foregroundStyle(ProsperColor.ink2).padding(.vertical, 8)
                     }
                     let top = Array(model.today.rows.prefix(12))
-                    ForEach(top) { row in
-                        UsageRowView(row: row, maxSeconds: top.first?.seconds ?? 1) { model.setClass($0, for: row) }
+                    ForEach(Array(top.enumerated()), id: \.element.id) { index, row in
+                        UsageRowView(row: row, maxSeconds: top.first?.seconds ?? 1, order: index) { model.setClass($0, for: row) }
                     }
-                    Text("Exact, measured on this Mac. Idle and locked time is never counted. Right-click a row to label it.")
+                    Text("Exact, measured on this Mac. Idle and locked time is never counted. Click a label to file a row.")
                         .font(.system(size: 11)).foregroundStyle(ProsperColor.unclassified).padding(.top, 6)
                 }
             }
@@ -82,51 +68,46 @@ struct TodayView: View {
         return left >= 0 ? "\(left.usageFormatted) left of your \(goal.usageFormatted) goal" : "\((-left).usageFormatted) over your \(goal.usageFormatted) goal"
     }
 
-    private var firstActive: String {
-        guard let first = model.today.days.first?.firstActive else { return "—" }
-        return first.formatted(date: .omitted, time: .shortened)
-    }
-
-    private var longestRun: (value: String, name: String?) {
-        // The timeline knows where time away split a stretch; older days only have the agent's figure.
-        if let visit = model.todayAttention.longestDistractingVisit, visit.seconds >= 60 {
-            return (visit.seconds.usageFormatted, visit.name)
-        }
-        guard let day = model.today.days.first, day.longestDistractingRun >= 60 else { return ("—", nil) }
-        return (day.longestDistractingRun.usageFormatted, day.longestDistractingRunName)
-    }
-
-    /// The biggest distracting item today, as a focus prompt (UX-12 parity).
-    private var opportunity: (headline: String, evidence: String)? {
-        guard let top = model.today.rows.first(where: { $0.timeClass == .distracting }), top.seconds >= 15 * 60 else { return nil }
-        return ("\(top.name) has had \(top.seconds.usageFormatted) today",
-                "Lock it for the next hour and see what you do with the time instead.")
+    /// The biggest distracting item today, named on the Lock now card.
+    private var topDistraction: UsageRow? {
+        model.today.rows.first { $0.timeClass == .distracting && $0.seconds >= 15 * 60 }
     }
 }
 
-struct HourlyChart: View {
-    let hourly: [Double]
-    let distracting: [Double]
+/// Today's one way to close off distractions (UX-32): what the regular lock
+/// covers, and a button to it. The hold itself stays on the Lock screen, where
+/// the seal plays.
+struct LockNowCard: View {
+    @EnvironmentObject var model: AppModel
+    var topDistraction: UsageRow?
+    var openLock: () -> Void
 
     var body: some View {
-        Chart {
-            ForEach(0..<24, id: \.self) { hour in
-                BarMark(x: .value("Hour", hour), y: .value("Minutes", max(0, (hourly[safe: hour] ?? 0) - (distracting[safe: hour] ?? 0)) / 60), width: .fixed(14))
-                    .foregroundStyle(ProsperColor.unclassified.opacity(0.55))
-                BarMark(x: .value("Hour", hour), y: .value("Minutes", (distracting[safe: hour] ?? 0) / 60), width: .fixed(14))
-                    .foregroundStyle(ProsperColor.distracting)
+        let lock = model.settings.effectiveRegularLock
+        HStack(spacing: 14) {
+            Image(systemName: "lock.open")
+                .font(.system(size: 20, weight: .semibold))
+                .foregroundStyle(ProsperColor.accent)
+                .frame(width: 28)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(topDistraction.map { "\($0.name) has had \($0.seconds.usageFormatted) today" } ?? "Nothing is locked")
+                    .font(.system(size: 15, weight: .semibold)).foregroundStyle(ProsperColor.ink)
+                Text(lock.isEmpty ? "Choose what your regular lock covers, then hold to lock." : RegularLockCard.summary(lock))
+                    .font(.system(size: 12)).foregroundStyle(ProsperColor.ink2).lineLimit(2)
             }
-        }
-        .chartXScale(domain: -0.5...23.5)
-        .chartXAxis {
-            AxisMarks(values: [0, 6, 12, 18, 23]) { value in
-                AxisValueLabel {
-                    if let h = value.as(Int.self) { Text(h == 0 ? "12a" : h < 12 ? "\(h)a" : h == 12 ? "12p" : "\(h - 12)p") }
-                }
+            Spacer()
+            Button(action: openLock) {
+                Label("Lock now", systemImage: "lock.fill").font(.system(size: 13, weight: .semibold))
+                    .padding(.horizontal, 6).padding(.vertical, 2)
             }
+            .buttonStyle(.borderedProminent).tint(ProsperColor.accent)
+            .keyboardShortcut("l", modifiers: [.command, .shift])
+            .help("Opens Lock with your regular lock ready to hold (⇧⌘L)")
         }
-        .chartYAxis { AxisMarks { _ in AxisGridLine(); AxisValueLabel() } }
-        .accessibilityLabel("Minutes per hour today; distracting time in coral.")
+        .padding(16)
+        .background(ProsperColor.surface)
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(ProsperColor.line, lineWidth: 1))
     }
 }
 

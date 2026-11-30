@@ -154,11 +154,12 @@ struct FlowChips: View {
 
 struct LockView: View {
     @EnvironmentObject var model: AppModel
-    @State private var selection = LockSelection()
-    @State private var minutes = 60
     @State private var addingTo: MacLockSession?
     @State private var showSchedule = false
-    @State private var justLocked = false
+    @State private var showOneOff = false
+    /// Set when a lock has just started: `LockSeal` plays over the screen,
+    /// once, then gives way to the running lock.
+    @State private var sealUntil: Date?
 
     static let durations = [15, 30, 60, 120, 240, 480]
 
@@ -176,34 +177,7 @@ struct LockView: View {
                 }
             }
 
-            RegularLockCard(justLocked: $justLocked)
-
-            ProsperCard(padding: 20) {
-                VStack(alignment: .leading, spacing: 18) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("New lock").font(.system(size: 20, weight: .bold, design: .rounded)).foregroundStyle(ProsperColor.ink)
-                        Text(MacCopy.lockExitShort).font(.system(size: 12)).foregroundStyle(ProsperColor.ink2)
-                    }
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("For").labelCaps()
-                        AuroraSegmented(options: Self.durations.map { ($0, Self.label($0)) }, selection: $minutes)
-                    }
-                    LockItemsPicker(selection: $selection, remembered: model.settings.rememberedDomains)
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(selection.isEmpty ? "Choose platforms, sites or apps to lock." : "\(selection.summary) until \(Date().addingTimeInterval(Double(minutes * 60)).formatted(date: .omitted, time: .shortened))")
-                            .font(.system(size: 13, weight: .medium)).foregroundStyle(ProsperColor.ink)
-                        HoldToConfirmButton(title: "Hold to lock for \(Self.label(minutes))", enabled: !selection.isEmpty) {
-                            if model.startLock(minutes: minutes, domains: selection.domains, apps: Array(selection.apps), platformIDs: Array(selection.platformIDs)) {
-                                selection = LockSelection()
-                                justLocked = true
-                            }
-                        }
-                        if let error = model.lastError {
-                            Text(error).font(.system(size: 12)).foregroundStyle(ProsperColor.distracting)
-                        }
-                    }
-                }
-            }
+            RegularLockCard(onLocked: { sealUntil = $0 }, lockSomethingElse: { showOneOff = true })
 
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
@@ -227,10 +201,22 @@ struct LockView: View {
             AddToLockSheet(session: session)
         }
         .sheet(isPresented: $showSchedule) { NewScheduleSheet() }
-        .alert("Locked", isPresented: $justLocked) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text("It ends when its timer does. \(MacCopy.lockExitShort)")
+        .sheet(isPresented: $showOneOff) {
+            OneOffLockSheet(onLocked: { end in
+                showOneOff = false
+                sealUntil = end
+            })
+        }
+        .overlay {
+            if let sealUntil {
+                LockSeal(until: sealUntil)
+                    .transition(.opacity)
+                    .task(id: sealUntil) {
+                        // As on the iPhone: about two seconds, then the countdown.
+                        try? await Task.sleep(for: .seconds(2.2))
+                        withAnimation(.easeOut(duration: 0.35)) { self.sealUntil = nil }
+                    }
+            }
         }
     }
 
@@ -246,13 +232,19 @@ struct SessionCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Image(systemName: "lock.fill").foregroundStyle(ProsperColor.accent)
-                Text("Until \(session.endsAt.formatted(date: .omitted, time: .shortened))").font(.system(size: 15, weight: .semibold)).foregroundStyle(ProsperColor.ink)
-                Spacer()
-                TimelineView(.periodic(from: .now, by: 1)) { context in
-                    Text(DurationText.countdown(session.endsAt.timeIntervalSince(context.date)))
-                        .font(.system(size: 24, weight: .semibold, design: .rounded)).monospacedDigit().foregroundStyle(ProsperColor.ink)
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                let left = session.endsAt.timeIntervalSince(context.date)
+                let total = max(1, session.endsAt.timeIntervalSince(session.startedAt))
+                HStack(spacing: 12) {
+                    // The iPhone's countdown ring: what is left of the lock,
+                    // ember for the last minute.
+                    CountdownRing(progress: left / total, centerText: "", caption: nil, size: 40, lineWidth: 4, emphasize: left < 60)
+                        .overlay(Image(systemName: "lock.fill").font(.system(size: 14, weight: .semibold)).foregroundStyle(ProsperColor.accent))
+                    Text("Until \(session.endsAt.formatted(date: .omitted, time: .shortened))").font(.system(size: 15, weight: .semibold)).foregroundStyle(ProsperColor.ink)
+                    Spacer()
+                    Text(DurationText.countdown(left))
+                        .font(ProsperFont.hero(26)).monospacedDigit().foregroundStyle(ProsperColor.ink)
+                        .contentTransition(.numericText(countsDown: true))
                 }
             }
             ItemsLine(platformIDs: session.platformIDs, domains: session.domains, bundleIDs: session.bundleIDs, appNames: session.appNames)
@@ -309,13 +301,29 @@ struct ScheduleCard: View {
                     }
                 }
                 Text("\(schedule.window.timeRangeText()) · \(schedule.window.weekdaysText)").font(.system(size: 12)).foregroundStyle(ProsperColor.ink2)
+                // The locked hours across a day, with now marked (UX-30).
+                DayBand(startMinute: schedule.window.startMinute, endMinute: schedule.window.endMinute, now: Date(), height: 8)
+                    .padding(.vertical, 2)
                 ItemsLine(platformIDs: schedule.platformIDs, domains: schedule.domains, bundleIDs: schedule.bundleIDs, appNames: schedule.appNames)
             }
             Spacer()
             if let onRemove, openUntil == nil {
-                Button("Remove") { confirmRemove = true }.buttonStyle(.borderless).foregroundStyle(ProsperColor.ink2)
-                    .confirmationDialog("Remove \(schedule.name)?", isPresented: $confirmRemove) {
-                        Button("Remove schedule", role: .destructive, action: onRemove)
+                // Removing loosens, so it takes a hold, like on the iPhone
+                // (UX-30, UX-32). Adding is a click.
+                Button("Remove…") { confirmRemove = true }.buttonStyle(.borderless).foregroundStyle(ProsperColor.ink2)
+                    .popover(isPresented: $confirmRemove, arrowEdge: .trailing) {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("Remove \(schedule.name)?").font(.system(size: 14, weight: .semibold))
+                            Text("It stops locking at \(schedule.window.timeRangeText()).")
+                                .font(.system(size: 12)).foregroundStyle(ProsperColor.ink2)
+                            HoldToConfirmButton(title: "Hold to remove", systemImage: "trash", doneTitle: "Removed",
+                                                duration: 3, tint: ProsperColor.ember) {
+                                confirmRemove = false
+                                onRemove()
+                            }
+                        }
+                        .padding(16)
+                        .frame(width: 280)
                     }
             }
         }
@@ -330,7 +338,10 @@ struct ScheduleCard: View {
 /// duration is remembered. Holding it starts an ordinary session.
 struct RegularLockCard: View {
     @EnvironmentObject var model: AppModel
-    @Binding var justLocked: Bool
+    /// Called with the end time once the lock has started.
+    var onLocked: (Date) -> Void
+    /// Opens the sheet for a one-off lock of anything else.
+    var lockSomethingElse: () -> Void = {}
     @State private var editing = false
 
     var body: some View {
@@ -340,11 +351,11 @@ struct RegularLockCard: View {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Regular lock").font(.system(size: 20, weight: .bold, design: .rounded)).foregroundStyle(ProsperColor.ink)
+                        Text("Lock now").font(.system(size: 20, weight: .bold, design: .rounded)).foregroundStyle(ProsperColor.ink)
                         Text(Self.summary(lock)).font(.system(size: 12)).foregroundStyle(ProsperColor.ink2)
                     }
                     Spacer()
-                    Button("Edit") { editing = true }.buttonStyle(.bordered)
+                    Button("Change what it locks") { editing = true }.buttonStyle(.bordered)
                 }
                 if !platforms.isEmpty {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 6)], alignment: .leading, spacing: 6) {
@@ -367,9 +378,16 @@ struct RegularLockCard: View {
                         changed.minutes = minutes
                         model.saveRegularLock(changed)
                     }))
-                HoldToConfirmButton(title: "Hold to start your regular lock for \(LockView.label(lock.minutes))", enabled: !lock.isEmpty) {
-                    if model.startRegularLock() { justLocked = true }
+                HoldToConfirmButton(title: "Hold to lock for \(LockView.label(lock.minutes))", enabled: !lock.isEmpty) {
+                    if model.startRegularLock() { onLocked(Date().addingTimeInterval(TimeInterval(lock.minutes * 60))) }
                 }
+                if let error = model.lastError {
+                    Text(error).font(.system(size: 12)).foregroundStyle(ProsperColor.distracting)
+                }
+                Button("Lock something else…", action: lockSomethingElse)
+                    .buttonStyle(.plain)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(ProsperColor.accent)
             }
         }
         .sheet(isPresented: $editing) { EditRegularLockSheet(lock: lock) }
@@ -380,7 +398,7 @@ struct RegularLockCard: View {
         if !lock.platformIDs.isEmpty { parts.append("\(lock.platformIDs.count) platform\(lock.platformIDs.count == 1 ? "" : "s")") }
         if !lock.domains.isEmpty { parts.append("\(lock.domains.count) site\(lock.domains.count == 1 ? "" : "s")") }
         if !lock.apps.isEmpty { parts.append("\(lock.apps.count) app\(lock.apps.count == 1 ? "" : "s")") }
-        return parts.isEmpty ? "Nothing in it yet. Choose what it locks with Edit." : parts.joined(separator: " · ") + ", in every browser and app on this Mac."
+        return parts.isEmpty ? "Nothing in it yet. Choose what it locks first." : parts.joined(separator: " · ") + ", in every browser and app on this Mac."
     }
 }
 
@@ -430,6 +448,45 @@ struct EditRegularLockSheet: View {
     }
 }
 
+/// A lock of anything other than the regular lock, for once (UX-32). The
+/// length, what it covers and the hold, in one sheet; the seal plays behind
+/// it on the Lock screen as it closes.
+struct OneOffLockSheet: View {
+    @EnvironmentObject var model: AppModel
+    @Environment(\.dismiss) private var dismiss
+    var onLocked: (Date) -> Void
+    @State private var selection = LockSelection()
+    @State private var length: TimeInterval = 3600
+
+    private var minutes: Int { LockLength.minutes(length) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack {
+                Text("Lock something else").font(.system(size: 18, weight: .bold, design: .rounded))
+                Spacer()
+                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
+            }
+            DurationDial(duration: $length, maximum: TimeInterval(LockView.durations.last! * 60))
+            ScrollView { LockItemsPicker(selection: $selection, remembered: model.settings.rememberedDomains) }
+            Text(selection.isEmpty ? "Choose platforms, sites or apps to lock." : selection.summary)
+                .font(.system(size: 13, weight: .medium)).foregroundStyle(ProsperColor.ink)
+            HoldToConfirmButton(title: "Hold to lock for \(LockView.label(minutes))", enabled: !selection.isEmpty) {
+                if model.startLock(minutes: minutes, domains: selection.domains, apps: Array(selection.apps), platformIDs: Array(selection.platformIDs)) {
+                    onLocked(Date().addingTimeInterval(TimeInterval(minutes * 60)))
+                }
+            }
+            if let error = model.lastError {
+                Text(error).font(.system(size: 12)).foregroundStyle(ProsperColor.distracting)
+            }
+            Text(MacCopy.lockExitShort).font(.system(size: 11)).foregroundStyle(ProsperColor.unclassified)
+        }
+        .padding(24)
+        .frame(width: 600, height: 760)
+        .background(ProsperColor.background)
+    }
+}
+
 struct AddToLockSheet: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
@@ -474,6 +531,8 @@ struct NewScheduleSheet: View {
                 DatePicker("From", selection: $start, displayedComponents: .hourAndMinute)
                 DatePicker("To", selection: $end, displayedComponents: .hourAndMinute)
             }
+            // Redraws as the times change, so the result shows while you set it.
+            DayBand(startMinute: window.startMinute, endMinute: window.endMinute)
             HStack(spacing: 6) {
                 ForEach(1...7, id: \.self) { day in
                     let on = weekdays.contains(day)

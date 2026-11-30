@@ -40,7 +40,7 @@ final class UserSettings {
     var firstLaunchAt: Date = Date.now
 
     // MARK: - Time classification (UX-9)
-    // The four classes are Productive / Distracting / Intentional rest /
+    // The four classes are Productive / Distracting / Rest & people /
     // Unclassified. "Distracting" reuses the existing waste list
     // (`wasteAppSelectionData` + `wasteDomains`) so warnings and quick-block
     // presets keep working and the migration is automatic. Everything not

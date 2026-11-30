@@ -309,7 +309,7 @@ struct BlockView: View {
                 Text("Nothing is locked")
                     .scaledFont(17, weight: .semibold)
                     .foregroundStyle(ProsperColor.ink)
-                Text("Choose what to lock, then for how long. There is no way to undo it.")
+                Text("Pick what, then how long. It can't be undone.")
                     .scaledFont(14)
                     .foregroundStyle(ProsperColor.ink2)
                     .fixedSize(horizontal: false, vertical: true)
@@ -345,7 +345,7 @@ struct BlockView: View {
             .opacity(listIsEmpty ? 0.45 : 1)
             Text(listIsEmpty
                 ? "Add an app or a website above, then choose how long."
-                : "One more screen shows the full list and asks for a hold. Once started, it cannot be undone.")
+                : "Next: check the list, then hold to lock.")
                 .font(.footnote)
                 .foregroundStyle(ProsperColor.ink2)
                 .fixedSize(horizontal: false, vertical: true)

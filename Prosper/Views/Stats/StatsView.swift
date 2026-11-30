@@ -12,20 +12,17 @@ struct StatsView: View {
         var id: String { rawValue }
     }
 
+    /// Three, not four (UX-32): the hour heatmap and the extra sorts of the
+    /// app list are gone. The list is filed under labels, because "where did
+    /// it go" is a question about distraction first (UX-29).
     enum Section: String, CaseIterable {
         case overview = "Overview"
-        case when = "When"
-        case what = "What"
+        case ledger = "Where it went"
         case patterns = "Patterns"
     }
 
     @State private var range: Range = .day
     @State private var sectionIndex = 0
-    /// How the What section is laid out. It opens filed under the labels,
-    /// because "where did it go" is a question about distraction first and
-    /// about app names second (UX-29).
-    enum WhatView: Hashable { case labels, time, pickups }
-    @State private var whatView: WhatView = .labels
     @State private var showLabelDay = false
     /// Which way the content moved on the last switch: +1 to a section or
     /// range to the right, -1 to the left. The incoming report slides in from
@@ -115,10 +112,10 @@ struct StatsView: View {
         )
     }
 
-    /// The labels are part of the identity too: the What section shows
+    /// The labels are part of the identity too: Where it went shows
     /// labelled time, and must be rebuilt when a label changes.
     private var reportID: String {
-        "\(range)-\(section)-\(whatView)-\(allSettings.first?.labelSignature ?? 0)-\(Int(reportDay.timeIntervalSince1970))"
+        "\(range)-\(section)-\(allSettings.first?.labelSignature ?? 0)-\(Int(reportDay.timeIntervalSince1970))"
     }
 
     @ViewBuilder
@@ -126,49 +123,38 @@ struct StatsView: View {
         switch section {
         case .overview:
             UsageReportView(filter: dailyFilter, context: .overview)
-        case .when:
-            UsageReportView(filter: hourlyFilter, context: .whenHeatmap)
-        case .what:
+        case .ledger:
             VStack(spacing: 0) {
-                HStack(spacing: 8) {
-                    // The three ways to read the list, all on screen rather
-                    // than behind a menu.
-                    ChipPicker(
-                        options: [(WhatView.labels, "By label"), (.time, "Most time"), (.pickups, "Pickups")],
-                        selection: $whatView
-                    )
-                    Spacer(minLength: 4)
-                    // The same list, filed under labels, with the labels to
-                    // give (UX-29).
-                    Button {
-                        showLabelDay = true
-                    } label: {
-                        Label("Label", systemImage: "tag")
-                            .scaledFont(13, weight: .semibold)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 7)
-                            .foregroundStyle(ProsperColor.accent)
-                            .background(ProsperColor.accent.opacity(0.12), in: Capsule())
+                // Right over the list it changes: one tap to the Label page
+                // (UX-29, UX-32).
+                Button {
+                    showLabelDay = true
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "tag.fill")
+                            .accessibilityHidden(true)
+                        Text("Label apps and sites")
+                            .scaledFont(14, weight: .semibold)
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right")
+                            .font(.footnote.weight(.semibold))
+                            .accessibilityHidden(true)
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Label apps and sites")
+                    .foregroundStyle(ProsperColor.accent)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 11)
+                    .background(ProsperColor.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
                 .padding(.horizontal)
                 .padding(.top, 12)
-                UsageReportView(filter: dailyFilter, context: whatContext)
+                UsageReportView(filter: dailyFilter, context: .dayLedger)
             }
         case .patterns:
             // The ranked insights for the range, all of them. This section
-            // was a placeholder; Today still shows only the strongest (UX-30).
+            // was a placeholder (UX-30).
             UsageReportView(filter: dailyFilter, context: .insightsList)
-        }
-    }
-
-    private var whatContext: DeviceActivityReport.Context {
-        switch whatView {
-        case .labels: .dayLedger
-        case .time: .usageSummary
-        case .pickups: .usageByPickups
         }
     }
 
@@ -178,54 +164,6 @@ struct StatsView: View {
         case .week: UsageReportFilter.lastSevenDays()
         case .month: UsageReportFilter.lastThirtyDays()
         }
-    }
-
-    private var hourlyFilter: DeviceActivityFilter {
-        switch range {
-        case .day: UsageReportFilter.todayHourly()
-        case .week: UsageReportFilter.lastSevenDaysHourly()
-        case .month: UsageReportFilter.lastThirtyDaysHourly()
-        }
-    }
-}
-
-/// A row of small capsule choices for a secondary switch, quieter than
-/// `AuroraSegmented` so it does not compete with the range control above it.
-/// The selected capsule glides between choices.
-struct ChipPicker<T: Hashable>: View {
-    let options: [(value: T, label: String)]
-    @Binding var selection: T
-    @Namespace private var chip
-
-    var body: some View {
-        HStack(spacing: 4) {
-            ForEach(options, id: \.value) { option in
-                let selected = option.value == selection
-                Button {
-                    withAnimation(.snappy(duration: 0.26)) { selection = option.value }
-                } label: {
-                    Text(option.label)
-                        .scaledFont(13, weight: selected ? .semibold : .medium)
-                        .lineLimit(1)
-                        .padding(.horizontal, 11)
-                        .padding(.vertical, 7)
-                        .foregroundStyle(selected ? ProsperColor.ink : ProsperColor.ink2)
-                        .background {
-                            if selected {
-                                Capsule()
-                                    .fill(ProsperColor.surface)
-                                    .overlay(Capsule().strokeBorder(ProsperColor.line, lineWidth: 1))
-                                    .matchedGeometryEffect(id: "chip", in: chip)
-                            }
-                        }
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(selected ? .isSelected : [])
-            }
-        }
-        .padding(3)
-        .background(ProsperColor.surface2, in: Capsule())
     }
 }
 

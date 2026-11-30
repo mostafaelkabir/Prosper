@@ -144,6 +144,34 @@ struct DayLedgerTests {
         #expect(ledger.isEmpty)
         #expect(ledger.groups.isEmpty)
     }
+
+    @Test("Social time is a line inside its label, never a label of its own (UX-34)")
+    func socialLineInsideItsLabel() {
+        let ledger = DayLedger.assemble(day(total: 90, apps: [
+            // A catalog social platform, by name.
+            Usage(id: "ig", name: "Instagram", duration: minutes(30), timeClass: .distracting),
+            // Apple filed it under Social.
+            Usage(id: "msg", name: "Messages", duration: minutes(20), timeClass: .rest, isSocial: true),
+            Usage(id: "game", name: "Game", duration: minutes(25), timeClass: .distracting),
+            Usage(id: "notes", name: "Notes", duration: minutes(15), timeClass: .productive),
+        ]))
+        #expect(close(group(ledger, .distracting)?.social, minutes(30)))
+        #expect(close(group(ledger, .rest)?.social, minutes(20)))
+        #expect(group(ledger, .productive)?.social == 0)
+        // Social never moves time between labels.
+        #expect(close(group(ledger, .distracting)?.total, minutes(55)))
+    }
+
+    @Test("Social time never claims more than its label holds")
+    func socialIsCappedByItsLabel() {
+        // Screen Time's numbers overlap: the apps add up to more than the day.
+        let ledger = DayLedger.assemble(day(total: 30, apps: [
+            Usage(id: "tt", name: "TikTok", duration: minutes(40), timeClass: .distracting),
+            Usage(id: "game", name: "Game", duration: minutes(20), timeClass: .distracting),
+        ]))
+        guard let distracting = group(ledger, .distracting) else { return #expect(Bool(false)) }
+        #expect(distracting.social <= distracting.total + 1)
+    }
 }
 
 /// The pieces of the block list a person builds on the Lock tab (UX-28).
