@@ -124,6 +124,8 @@ targets:
       - path: Packages/ProsperCore/Sources/ProsperCore/Shared
       - path: Packages/ProsperCore/Sources/ProsperCore/Sync/SyncModels.swift
       - path: Prosper/Services/WasteMarkLog.swift
+      # What was used today, for Label your day's list (UX-33).
+      - path: Prosper/Services/SeenToday.swift
       - path: Prosper/Services/PersistenceConfig.swift
       # Warning ladder + pending-intervention flag are shared with the app.
       - path: Prosper/Services/WarningEscalation.swift

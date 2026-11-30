@@ -250,6 +250,9 @@ struct TodaySnapshot: Sendable {
         let timeClass: SharedClassification.ClassKind?
         var appToken: ApplicationToken? = nil
         var webToken: WebDomainToken? = nil
+        /// Apple files it under Social (UX-34). Shown as a line inside its
+        /// label, never a label of its own.
+        var isSocial = false
     }
 
     /// Walks the system result tree once (`ClassifiedDay.walk`), assigning each

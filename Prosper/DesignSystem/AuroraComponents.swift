@@ -10,7 +10,7 @@ enum TimeClass: CaseIterable, Hashable {
         switch self {
         case .productive: return "Productive"
         case .distracting: return "Distracting"
-        case .rest: return "Intentional rest"
+        case .rest: return "Rest & people"
         case .unclassified: return "Unclassified"
         }
     }
@@ -261,7 +261,7 @@ struct StreakStrip: View {
     }
 }
 
-// MARK: - Opportunity card + focus CTA
+// MARK: - Focus CTA
 
 struct FocusCTA: View {
     var title: String = "Plan a focus block"
@@ -282,54 +282,3 @@ struct FocusCTA: View {
     }
 }
 
-struct OpportunityCard: View {
-    var eyebrow: String
-    var headline: String
-    var evidence: String
-    var ctaTitle: String = "Plan a focus block"
-    var onPlan: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 7) {
-            Text(eyebrow).labelCaps()
-            Text(headline)
-                .scaledFont(16, weight: .semibold)
-                .foregroundStyle(ProsperColor.ink)
-            Text(evidence)
-                .scaledFont(12)
-                .foregroundStyle(ProsperColor.ink2)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.bottom, 7)
-            FocusCTA(title: ctaTitle, action: onPlan)
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(ProsperColor.surface)
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(ProsperColor.line, lineWidth: 1)
-        }
-    }
-}
-
-// MARK: - Milestone row
-
-struct MilestoneRow: View {
-    let completed: Int
-    let target: Int
-    var body: some View {
-        HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "leaf.fill").foregroundStyle(ProsperColor.productive)
-            VStack(alignment: .leading, spacing: 1) {
-                Text("\(completed) of \(target) focus sessions completed")
-                    .scaledFont(12, weight: .semibold)
-                    .foregroundStyle(ProsperColor.ink)
-                Text(remaining == 0 ? "Milestone reached." : "Your next milestone is \(remaining) session\(remaining == 1 ? "" : "s") away.")
-                    .scaledFont(12)
-                    .foregroundStyle(ProsperColor.ink2)
-            }
-        }
-    }
-    private var remaining: Int { max(0, target - completed) }
-}

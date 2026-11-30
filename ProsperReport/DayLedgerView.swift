@@ -72,6 +72,44 @@ struct DayLedgerView: View {
 
     // MARK: - One label
 
+    /// "Social 1h 12m of it", with a thin bar of its share (UX-34). Social is
+    /// a view on the time, not a label: Instagram stays Distracting and on
+    /// the block list, Messages stays in Rest & people.
+    private func socialLine(_ group: DayLedger.Group) -> some View {
+        let share = group.total > 0 ? min(1, group.social / group.total) : 0
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                Image(systemName: "person.2.fill")
+                    .scaledFont(12, weight: .semibold)
+                    .foregroundStyle(ProsperColor.ink2)
+                    .accessibilityHidden(true)
+                Text("Social")
+                    .scaledFont(13, weight: .semibold)
+                    .foregroundStyle(ProsperColor.ink)
+                Text("\(group.social.usageFormatted) of it")
+                    .scaledFont(13)
+                    .monospacedDigit()
+                    .foregroundStyle(ProsperColor.ink2)
+                Spacer(minLength: 0)
+            }
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(ProsperColor.surface2)
+                    Capsule()
+                        .fill(group.timeClass.color.opacity(0.55))
+                        .frame(width: max(3, geo.size.width * share))
+                        .growIn(shown, delay: 0.2)
+                }
+            }
+            .frame(height: 5)
+            .accessibilityHidden(true)
+        }
+        .padding(10)
+        .background(ProsperColor.surface2.opacity(0.5), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Social: \(group.social.usageFormatted) of \(group.timeClass.ledgerTitle)")
+    }
+
     private func card(_ group: DayLedger.Group) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -89,6 +127,10 @@ struct DayLedgerView: View {
             }
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
+
+            if group.social >= 60 {
+                socialLine(group)
+            }
 
             if group.timeClass == .unclassified {
                 Text(group.rows.isEmpty
@@ -172,7 +214,7 @@ extension TimeClass {
         switch self {
         case .productive: "Productive"
         case .distracting: "Distracting"
-        case .rest: "Rest"
+        case .rest: "Rest & people"
         case .unclassified: "Not labelled yet"
         }
     }

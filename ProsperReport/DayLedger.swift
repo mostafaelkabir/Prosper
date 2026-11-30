@@ -30,6 +30,9 @@ struct ClassifiedDay {
 
                 for await category in segment.categories {
                     let categoryToken = category.category.token
+                    // Apple's own Social category (UX-34).
+                    let socialCategory = category.category.localizedDisplayName?
+                        .localizedCaseInsensitiveContains("social") ?? false
 
                     for await app in category.applications {
                         day.pickups += app.numberOfPickups
@@ -41,7 +44,8 @@ struct ClassifiedDay {
                             duration: app.totalActivityDuration,
                             pickups: app.numberOfPickups,
                             timeClass: classification.timeClass(appToken: app.application.token, categoryToken: categoryToken, appName: appName),
-                            appToken: app.application.token
+                            appToken: app.application.token,
+                            isSocial: socialCategory
                         ))
                     }
 
@@ -52,7 +56,8 @@ struct ClassifiedDay {
                             name: host,
                             duration: site.totalActivityDuration,
                             timeClass: classification.timeClass(domain: host, webToken: site.webDomain.token),
-                            webToken: site.webDomain.token
+                            webToken: site.webDomain.token,
+                            isSocial: socialCategory
                         ))
                     }
                 }
@@ -78,7 +83,22 @@ struct DayLedger: @unchecked Sendable {
         /// Rows past `maxRows`, as a count and their time together.
         var hiddenCount = 0
         var hiddenDuration: TimeInterval = 0
+        /// How much of `total` went to social apps and sites (UX-34): a line
+        /// inside the label, so seeing it costs no extra choice when labelling.
+        var social: TimeInterval = 0
         var id: TimeClass { timeClass }
+    }
+
+    /// The catalog's social platforms. Apple's Social category covers apps on
+    /// a device; this also catches their websites, and the simulator sample.
+    static let socialPlatformIDs: Set<String> = [
+        "facebook", "instagram", "tiktok", "x", "reddit", "snapchat", "whatsapp", "pinterest", "linkedin",
+    ]
+
+    static func isSocial(_ usage: TodaySnapshot.ClassifiedUsage) -> Bool {
+        if usage.isSocial { return true }
+        guard let platform = PlatformCatalog.match(usage.name) else { return false }
+        return socialPlatformIDs.contains(platform.id)
     }
 
     var balance = TimeBalance()
@@ -126,10 +146,12 @@ struct DayLedger: @unchecked Sendable {
         let unlabelledSiteScale = browserTime > 0 ? unlabelledBrowserTime / browserTime : 1
 
         var buckets: [TimeClass: [String: UsageItem]] = [:]
+        var social: [TimeClass: TimeInterval] = [:]
 
         func add(_ usage: TodaySnapshot.ClassifiedUsage, duration: TimeInterval) {
             guard duration > 0 else { return }
             let timeClass = TimeClass(usage.timeClass)
+            if isSocial(usage) { social[timeClass, default: 0] += duration }
             let bucket = TodaySnapshot.wasteBucket(for: usage.name, fallbackID: usage.id, fallbackName: usage.name ?? usage.id)
             var item = buckets[timeClass]?[bucket.key] ?? UsageItem(id: bucket.key, name: bucket.name, duration: 0, pickups: 0)
             item.duration += duration
@@ -162,11 +184,14 @@ struct DayLedger: @unchecked Sendable {
             // The rows never claim more than the class holds: the same safety
             // net the balance applies when Screen Time's numbers overlap.
             let listed = rows.reduce(0) { $0 + $1.duration }
+            var socialTime = social[timeClass] ?? 0
             if listed > total, listed > 0 {
                 for index in rows.indices { rows[index].duration *= total / listed }
+                socialTime *= total / listed
             }
             guard total >= 1 || !rows.isEmpty else { continue }
             var group = Group(timeClass: timeClass, total: total, rows: Array(rows.prefix(maxRows)))
+            group.social = min(socialTime, total)
             if rows.count > maxRows {
                 let hidden = rows.dropFirst(maxRows)
                 group.hiddenCount = hidden.count

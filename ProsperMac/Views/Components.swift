@@ -16,6 +16,9 @@ struct HoldToConfirmButton: View {
     var doneTitle: String = "Locked"
     var duration: Double = 1.5
     var enabled: Bool = true
+    /// Violet for a commitment; ember for the rare hold that loosens, as on
+    /// the iPhone.
+    var tint: Color = ProsperColor.accent
     let action: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -51,7 +54,7 @@ struct HoldToConfirmButton: View {
             // The same face in the fill's colours, shown only where the fill
             // has reached, so the words stay readable on both halves.
             face(text: ProsperColor.onAccent, icon: ProsperColor.onAccent)
-                .background(LinearGradient(colors: [ProsperColor.accent.opacity(0.82), ProsperColor.accent],
+                .background(LinearGradient(colors: [tint.opacity(0.82), tint],
                                            startPoint: .leading, endPoint: .trailing))
                 .mask(alignment: .leading) {
                     GeometryReader { geo in Rectangle().frame(width: geo.size.width * (done ? 1 : progress)) }
@@ -69,7 +72,7 @@ struct HoldToConfirmButton: View {
                 }
         }
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .shadow(color: ProsperColor.accent.opacity((enabled ? 0.18 : 0) + (reduceMotion ? 0 : 0.4 * progress)),
+        .shadow(color: tint.opacity((enabled ? 0.18 : 0) + (reduceMotion ? 0 : 0.4 * progress)),
                 radius: 6 + 14 * progress, y: 3)
         .scaleEffect(holding && !reduceMotion ? 0.985 : 1)
         .animation(.spring(duration: 0.25), value: holding)
@@ -277,6 +280,7 @@ struct UsageRowView: View {
     var onClass: ((TimeClassKind?) -> Void)?
 
     @State private var grown = false
+    @State private var hovering = false
     @Environment(\.snapshotMode) private var snapshotMode
 
     var body: some View {
@@ -295,25 +299,98 @@ struct UsageRowView: View {
                 }
                 .frame(height: 4)
             }
+            if let onClass {
+                // One click, right on the row (UX-32). A labelled row shows
+                // its label; pointing at it brings back the other two.
+                MacLabelChips(current: row.timeClass, expanded: hovering || row.timeClass == nil, onSelect: onClass)
+                    .frame(width: 270, alignment: .trailing)
+            }
         }
         .padding(.vertical, 4)
         .onFirstAppear($grown)
         .contentShape(Rectangle())
+        .onHover { hovering = $0 }
         .contextMenu {
             if let onClass {
                 Text("Label \(row.name)")
                 Button("Productive") { onClass(.productive) }
                 Button("Distracting") { onClass(.distracting) }
-                Button("Intentional rest") { onClass(.rest) }
+                Button("Rest & people") { onClass(.rest) }
                 Button("Clear label") { onClass(nil) }
             }
         }
-        .help("Right-click to label")
     }
 }
 
-/// `HeroNumber` for a total that counts up from zero the first time it shows
-/// (GrowPal stats, `ChartMotion.count`). Snapshots draw the final value.
+/// The three labels as small chips, the chosen one tinted with a checkmark;
+/// the tint glides to a new choice (the iPhone's `LabelChips`, UX-31).
+struct MacLabelChips: View {
+    let current: TimeClassKind?
+    var expanded = true
+    let onSelect: (TimeClassKind?) -> Void
+
+    @Namespace private var tint
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    static let order: [TimeClassKind] = [.distracting, .productive, .rest]
+
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(Self.order.filter { expanded || $0 == current }, id: \.self) { kind in
+                chip(kind)
+            }
+        }
+        .animation(reduceMotion ? nil : .snappy(duration: 0.22), value: expanded)
+    }
+
+    private func chip(_ kind: TimeClassKind) -> some View {
+        let selected = kind == current
+        let color = kind.auroraClass.color
+        return Button {
+            withAnimation(reduceMotion ? nil : .spring(duration: 0.3, bounce: 0.2)) {
+                // Clicking the chosen label again clears it.
+                onSelect(selected ? nil : kind)
+            }
+        } label: {
+            HStack(spacing: 4) {
+                if selected {
+                    Image(systemName: "checkmark").font(.system(size: 9, weight: .bold))
+                } else {
+                    Circle().fill(color).frame(width: 6, height: 6)
+                }
+                Text(Self.title(kind)).font(.system(size: 11, weight: .semibold)).lineLimit(1)
+            }
+            .foregroundStyle(selected ? color : ProsperColor.ink2)
+            .padding(.horizontal, 8)
+            .frame(height: 22)
+            .background {
+                ZStack {
+                    Capsule().fill(ProsperColor.surface2)
+                    if selected {
+                        Capsule().fill(color.opacity(0.16))
+                            .overlay(Capsule().strokeBorder(color.opacity(0.55), lineWidth: 1))
+                            .matchedGeometryEffect(id: "chosen", in: tint)
+                    }
+                }
+            }
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .help(selected ? "Click to clear the label" : "Label it \(Self.title(kind))")
+        .accessibilityLabel(Self.title(kind))
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .transition(.opacity.combined(with: .scale(scale: 0.85, anchor: .trailing)))
+    }
+
+    static func title(_ kind: TimeClassKind) -> String {
+        switch kind {
+        case .distracting: "Distracting"
+        case .productive: "Productive"
+        case .rest: "Rest"
+        }
+    }
+}
+
 struct CountingHero: View {
     let seconds: Double
     var unit: String? = nil

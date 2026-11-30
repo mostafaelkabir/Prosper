@@ -37,7 +37,8 @@ struct NightlyCheckInSettingsView: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Ask me every night", isOn: enabled)
+                // On with a tap, off only with a hold (UX-32).
+                LoosenToggle(title: "Ask me every night", offTitle: "Hold to stop asking", isOn: enabled)
                 if center.isEnabled {
                     DatePicker("Time", selection: reminderTime, displayedComponents: .hourAndMinute)
                 }

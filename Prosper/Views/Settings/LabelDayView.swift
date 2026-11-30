@@ -4,14 +4,15 @@ import FamilyControls
 import ManagedSettings
 import DeviceActivity
 
-/// Label your day (UX-29, replacing the UX-17 classification editor): the
-/// hours of the day on top, filed under their labels, and the labels to give
-/// underneath.
+/// Label your day (UX-29, UX-31, UX-33): two pages. Where it went is
+/// everything used today, heaviest first, each with its three labels one tap
+/// away. All apps & sites is everything Stolen Glance knows, to label ahead.
 ///
 /// Three realities from iOS shape it:
 /// * Only the report extension can see per-app time, and it cannot hand a tap
-///   back to the app. So the list is for reading, and the label buttons sit
-///   under it, in the app.
+///   back to the app. So Where it went is drawn by the app from what
+///   ProsperMonitor saw today (`SeenToday`): every known app and site is
+///   watched at 1, 15 and 60 minutes of use.
 /// * Apps can only be chosen in Apple's own picker. A label button opens it
 ///   for that label, with what already carries the label ticked.
 /// * Websites and platforms are plain names, so they get a one-tap menu.
@@ -28,9 +29,6 @@ import DeviceActivity
 struct LabelDayView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
-
-    enum Range: Hashable { case day, week }
-    @State private var range: Range = .day
 
     @State private var productive = FamilyActivitySelection()
     @State private var distracting = FamilyActivitySelection()
@@ -50,12 +48,12 @@ struct LabelDayView: View {
     @State private var appOrder: [ApplicationToken] = []
     @State private var webOrder: [WebDomainToken] = []
     enum Tab: Hashable { case label, day }
-    @State private var tab: Tab = .label
+    @State private var tab: Tab = .day
     @State private var loaded = false
-    /// Bumped on every saved change, so the hosted list is rebuilt from the
-    /// new labels instead of iOS's cached copy (see DashboardView).
-    @State private var revision = 0
-    @State private var reportDay = Calendar.current.startOfDay(for: .now)
+    /// What was used today, in an order fixed when the page opens: unlabelled
+    /// first, then heaviest first. Labelling a row does not move it (UX-33).
+    @State private var used: [UsedRow] = []
+    @Environment(\.scenePhase) private var scenePhase
 
     static let labels: [TimeClass] = [.distracting, .productive, .rest]
 
@@ -64,7 +62,7 @@ struct LabelDayView: View {
     var body: some View {
         VStack(spacing: 0) {
             AuroraSegmented(
-                options: [(.label, "Label"), (.day, "Where it went")],
+                options: [(.day, "Where it went"), (.label, "All apps & sites")],
                 selection: $tab
             )
             .padding(.horizontal, 20)
@@ -92,29 +90,184 @@ struct LabelDayView: View {
         .onChange(of: showingAllApps) { _, open in
             if !open { takePickedApps() }
         }
-        .tracksReportDay($reportDay)
         .onAppear(perform: loadIfNeeded)
+        // The monitor may have seen more while the app was away.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { loadUsed() }
+        }
         .offeringNewSitesToSchedules($sitesForSchedules)
     }
 
-    // MARK: - Where it went
+    // MARK: - Where it went: everything used today, one tap each (UX-33)
+
+    /// One row of the Used today list.
+    struct UsedRow: Identifiable, Hashable {
+        enum Thing: Hashable {
+            case app(ApplicationToken)
+            case web(WebDomainToken)
+            /// Example rows in the simulator, which has no Screen Time.
+            case site(String)
+        }
+        let thing: Thing
+        let minutes: Int
+        var id: Thing { thing }
+    }
+
+    private func currentClass(_ row: UsedRow) -> TimeClass? {
+        switch row.thing {
+        case .app(let token): appClass(token)
+        case .web(let token): webClass(token)
+        case .site(let domain): classOf(domain: domain)
+        }
+    }
+
+    private func setClass(_ row: UsedRow, to label: TimeClass) {
+        switch row.thing {
+        case .app(let token): setApp(token, to: label)
+        case .web(let token): setWeb(token, to: label)
+        case .site(let domain): setClass(domain: domain, to: label)
+        }
+    }
+
+    private var leftToLabel: Int { used.filter { currentClass($0) == nil }.count }
 
     private var dayPage: some View {
-        VStack(spacing: 0) {
-            AuroraSegmented(
-                options: [(.day, "Today"), (.week, "Last 7 days")],
-                selection: $range
-            )
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                if used.isEmpty {
+                    usedEmpty
+                } else {
+                    usedHeader
+                    card {
+                        VStack(alignment: .leading, spacing: 0) {
+                            ForEach(used) { row in
+                                usedRow(row)
+                                if row.id != used.last?.id {
+                                    Divider().overlay(ProsperColor.line)
+                                }
+                            }
+                        }
+                    }
+                    Text("Apps and sites from Apple's list, once used for a minute today. It fills in through the day. Distracting ones join your block list.")
+                        .scaledFont(12)
+                        .foregroundStyle(ProsperColor.ink2)
+                        .fixedSize(horizontal: false, vertical: true)
+                    #if targetEnvironment(simulator)
+                    Text("Example data").labelCaps()
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                    #endif
+                }
+            }
             .padding(.horizontal, 20)
-            .padding(.bottom, 10)
-
-            UsageReportView(
-                filter: range == .day ? UsageReportFilter.today() : UsageReportFilter.lastSevenDays(),
-                context: .dayLedger
-            )
-            .id("ledger-\(range)-\(revision)-\(Int(reportDay.timeIntervalSince1970))")
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding(.bottom, 32)
         }
+    }
+
+    /// "Used today", and how many are left to label. The count rolls down
+    /// with a small spring as each is labelled, the way Twodos' badge updates
+    /// on a checked task (60fps.design/shots/twodos-swipe-to-check-todo-interaction).
+    private var usedHeader: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text("Used today")
+                .scaledFont(20, weight: .semibold)
+                .foregroundStyle(ProsperColor.ink)
+                .accessibilityAddTraits(.isHeader)
+            Spacer()
+            Group {
+                if leftToLabel == 0 {
+                    Label("All labelled", systemImage: "checkmark")
+                        .foregroundStyle(ProsperColor.sage)
+                } else {
+                    Text("\(leftToLabel) to label")
+                        .foregroundStyle(ProsperColor.accent)
+                        .contentTransition(.numericText(countsDown: true))
+                }
+            }
+            .scaledFont(13, weight: .semibold)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(
+                (leftToLabel == 0 ? ProsperColor.sage : ProsperColor.accent).opacity(0.12),
+                in: Capsule()
+            )
+            .animation(.spring(duration: 0.35, bounce: 0.3), value: leftToLabel)
+        }
+        .padding(.top, 4)
+    }
+
+    private func usedRow(_ row: UsedRow) -> some View {
+        labelRow(current: currentClass(row)) {
+            Group {
+                switch row.thing {
+                case .app(let token):
+                    Label(token).labelStyle(.titleAndIcon)
+                case .web(let token):
+                    Label(token).labelStyle(.titleAndIcon)
+                case .site(let domain):
+                    HStack(spacing: 12) {
+                        SiteIcon(domain: domain, size: 34)
+                        Text(domain)
+                    }
+                }
+            }
+            .scaledFont(15, weight: .medium)
+            .foregroundStyle(ProsperColor.ink)
+            .lineLimit(1)
+            Spacer(minLength: 8)
+            Text(SeenToday.tierText(row.minutes))
+                .scaledFont(12)
+                .foregroundStyle(ProsperColor.ink2)
+                .lineLimit(1)
+        } onSelect: { setClass(row, to: $0) }
+    }
+
+    /// Before anything was seen: either the apps have never been handed over
+    /// (the one-time step), or nothing has reached a minute yet today.
+    @ViewBuilder
+    private var usedEmpty: some View {
+        if appOrder.isEmpty && webOrder.isEmpty {
+            card { allAppsPrompt }
+                .padding(.top, 4)
+        } else {
+            card {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Nothing to show yet today")
+                        .scaledFont(17, weight: .semibold)
+                        .foregroundStyle(ProsperColor.ink)
+                    Text("An app or site appears here once you've used it for a minute today. iOS reports it a few minutes late.")
+                        .scaledFont(14)
+                        .foregroundStyle(ProsperColor.ink2)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button("Label all apps & sites instead") { tab = .label }
+                        .scaledFont(15, weight: .semibold)
+                        .foregroundStyle(ProsperColor.accent)
+                }
+            }
+            .padding(.top, 4)
+        }
+    }
+
+    /// Reads what the monitor saw and fixes the order for this visit.
+    private func loadUsed() {
+        #if targetEnvironment(simulator)
+        let rows = [("reddit.com", 60), ("news.ycombinator.com", 15), ("github.com", 60), ("nytimes.com", 1), ("x.com", 15)]
+            .map { UsedRow(thing: .site($0.0), minutes: $0.1) }
+        #else
+        let rows = SeenTodayMonitor.usedToday().map { seen -> UsedRow in
+            switch seen.item {
+            case .app(let token): UsedRow(thing: .app(token), minutes: seen.minutes)
+            case .web(let token): UsedRow(thing: .web(token), minutes: seen.minutes)
+            }
+        }
+        #endif
+        // Keep rows already on screen where they are; new ones go after.
+        let fresh = rows.sorted { a, b in
+            let la = currentClass(a) == nil, lb = currentClass(b) == nil
+            return la != lb ? la : a.minutes > b.minutes
+        }
+        let shown = Set(used.map(\.id))
+        let byID = Dictionary(fresh.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        used = used.compactMap { byID[$0.id] } + fresh.filter { !shown.contains($0.id) }
     }
 
     // MARK: - Label: every app and site, one tap each
@@ -482,6 +635,8 @@ struct LabelDayView: View {
             let la = webClass(a) == nil, lb = webClass(b) == nil
             return la != lb ? la : key(a) < key(b)
         }
+        // Watch them all for Where it went, unlabelled first (UX-33).
+        SeenTodayMonitor.refresh(apps: appOrder, web: webOrder)
     }
 
     private func selection(for c: TimeClass) -> FamilyActivitySelection {
@@ -530,6 +685,7 @@ struct LabelDayView: View {
         distractingDomains = s.wasteDomains
         restDomains = s.restDomains
         orderItems()
+        loadUsed()
     }
 
     private func persist() {
@@ -542,7 +698,6 @@ struct LabelDayView: View {
         book.restDomains = restDomains
         let offer = LabelStore.save(book, context: modelContext)
         if !offer.isEmpty { sitesForSchedules = offer }
-        revision += 1
     }
 }
 

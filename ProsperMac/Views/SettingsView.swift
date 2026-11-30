@@ -26,12 +26,6 @@ struct SettingsView: View {
                     }
                 }
             }
-            ProsperCard {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("How a lock ends").labelCaps()
-                    Text(MacCopy.lockExitFull).font(.system(size: 13)).foregroundStyle(ProsperColor.ink2).fixedSize(horizontal: false, vertical: true)
-                }
-            }
             AboutCard()
         }
         .navigationTitle("Settings")
@@ -50,6 +44,12 @@ struct AboutCard: View {
                     .help("Click to play it again")
                 Text(Self.version)
                     .font(.system(size: 12)).foregroundStyle(ProsperColor.ink2)
+                // How a lock ends, said once, here (UX-32).
+                Text(MacCopy.lockExitFull)
+                    .font(.system(size: 12)).foregroundStyle(ProsperColor.ink2)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 6)
             }
             .frame(maxWidth: .infinity)
         }

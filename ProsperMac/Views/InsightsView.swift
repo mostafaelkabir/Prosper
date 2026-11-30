@@ -29,31 +29,6 @@ struct InsightsView: View {
             }
             .riseIn(shown, order: 0)
 
-            if !attention.isEmpty {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("How your attention moved").labelCaps()
-                    AttentionTiles(report: attention, scope: "this week")
-                }
-                .riseIn(shown, order: 1)
-
-                if attention.hourlyRate.contains(where: { $0 != nil }) {
-                    ProsperCard {
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text("When attention scatters").labelCaps()
-                            ScatterChart(report: attention).frame(height: 130)
-                            Text("Switches an hour in each hour of the day, across \(attention.measuredDays) measured day\(attention.measuredDays == 1 ? "" : "s"). The most scattered hour in coral.")
-                                .font(.system(size: 11)).foregroundStyle(ProsperColor.unclassified)
-                        }
-                    }
-                    .riseIn(shown, order: 2)
-                }
-
-                if FocusBreaksCard.hasContent(attention) {
-                    FocusBreaksCard(report: attention)
-                        .riseIn(shown, order: 3)
-                }
-            }
-
             ProsperCard {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Each day").labelCaps()
@@ -74,7 +49,7 @@ struct InsightsView: View {
                     Text("Hours on the Mac each day; distracting time in coral.").font(.system(size: 11)).foregroundStyle(ProsperColor.unclassified)
                 }
             }
-            .riseIn(shown, order: 4)
+            .riseIn(shown, order: 1)
 
             VStack(alignment: .leading, spacing: 10) {
                 Text("What stands out").labelCaps()
@@ -83,19 +58,9 @@ struct InsightsView: View {
                 }
                 ForEach(Array(insights.enumerated()), id: \.element) { index, insight in
                     ProsperCard { InsightSentence(text: insight.headline, footnote: insight.evidence) }
-                        .riseIn(shown, order: 5 + index)
+                        .riseIn(shown, order: 2 + index)
                 }
             }
-
-            ProsperCard {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("Your heaviest hours").labelCaps()
-                    HourlyChart(hourly: model.week.hourly.map { $0 / Double(measuredDays) }, distracting: model.week.hourlyDistracting.map { $0 / Double(measuredDays) })
-                        .frame(height: 130)
-                    Text("Average minutes in each hour, across \(measuredDays) measured day\(measuredDays == 1 ? "" : "s").").font(.system(size: 11)).foregroundStyle(ProsperColor.unclassified)
-                }
-            }
-            .riseIn(shown, order: 6)
 
             ProsperCard {
                 VStack(alignment: .leading, spacing: 6) {
@@ -106,7 +71,7 @@ struct InsightsView: View {
                     }
                 }
             }
-            .riseIn(shown, order: 7)
+            .riseIn(shown, order: 3)
 
             if !blocked.isEmpty {
                 ProsperCard {
@@ -123,7 +88,7 @@ struct InsightsView: View {
                             .font(.system(size: 11)).foregroundStyle(ProsperColor.unclassified)
                     }
                 }
-                .riseIn(shown, order: 8)
+                .riseIn(shown, order: 4)
             }
         }
         .onFirstAppear($appeared)

@@ -41,14 +41,19 @@ enum HoldTestHarness {
         check("button: a 2.2 s hold with small mouse movement fires once", fired == 1)
         w0.close(); w1.close()
 
-        // 2. The real Lock screen: pick YouTube, hold the lock button.
-        lockScenario("Lock screen alone, platform picked") { model in
+        // 2. A one-off lock (the "Lock something else" sheet, UX-32): pick
+        // YouTube or type a site, hold the lock button.
+        let sheet: (AppModel) -> AnyView = { model in
+            AnyView(OneOffLockSheet(onLocked: { _ in }).environmentObject(model))
+        }
+        lockScenario("One-off sheet, platform picked", sheet)
+        lockScenario("One-off sheet, platform picked, model updating during the hold", churn: true, sheet)
+        lockScenario("One-off sheet, site typed (text field focused)", typeSite: true, sheet)
+        lockScenario("One-off sheet, site typed, model updating", typeSite: true, churn: true, sheet)
+        // 3. The Lock screen's own hold: the regular lock, in the full window.
+        lockScenario("Lock screen alone, regular lock", regular: true) { model in
             AnyView(LockView().environmentObject(model).frame(width: 900, height: 1500).background(ProsperColor.background))
         }
-        lockScenario("full window (RootView), platform picked") { model in AnyView(RootView().environmentObject(model)) }
-        lockScenario("full window, platform picked, model updating during the hold", churn: true) { model in AnyView(RootView().environmentObject(model)) }
-        lockScenario("full window, site typed (text field focused)", typeSite: true) { model in AnyView(RootView().environmentObject(model)) }
-        lockScenario("full window, site typed, model updating", typeSite: true, churn: true) { model in AnyView(RootView().environmentObject(model)) }
         lockScenario("Regular lock, nothing chosen", regular: true) { model in AnyView(RootView().environmentObject(model)) }
         lockScenario("Regular lock, model updating", churn: true, regular: true) { model in AnyView(RootView().environmentObject(model)) }
         lockScenario("Regular lock, 0.4 s press", regular: true, holdFor: 0.4) { model in AnyView(RootView().environmentObject(model)) }
@@ -78,7 +83,7 @@ enum HoldTestHarness {
             guard let tile = find("platform:youtube", in: w) else { return check("\(name): found the YouTube tile", false) }
             click(at: tile, in: w)
         }
-        let key = regular ? "hold:Hold to start your regular lock for 1h" : "hold:Hold to lock for 1h"
+        let key = "hold:Hold to lock for 1h"
         guard let button = find(key, in: w) else { return check("\(name): found the Hold to lock button", false) }
         let poke = churn ? Timer(timeInterval: 0.25, repeats: true) { _ in MainActor.assumeIsolated { model.snapshotPoke() } } : nil
         if let poke { RunLoop.main.add(poke, forMode: .common) }
