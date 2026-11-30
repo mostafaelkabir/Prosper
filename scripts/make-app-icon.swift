@@ -15,10 +15,15 @@ import UniformTypeIdentifiers
 //   for s in 16 32 64 128 256 512 1024; do
 //     sips -z $s $s "$TMPDIR/mac.png" --out ProsperMac/Assets.xcassets/AppIcon.appiconset/icon_$s.png
 //   done
+//   "$TMPDIR/make-app-icon" tile "$TMPDIR/tile.png"
+//   for s in 120 180; do
+//     sips -z $s $s "$TMPDIR/tile.png" --out ProsperShield/Assets.xcassets/ShieldMark.imageset/ShieldMark-$s.png
+//   done
 //
 // ios: full-bleed square, no alpha, sRGB (App Store Connect rejects anything
 // else; iOS rounds the corners). mac: the same art on the macOS rounded tile,
-// 824 of 1024 with transparent margins.
+// 824 of 1024 with transparent margins. tile: the art on a rounded tile that
+// fills the square, for the block screen's icon (DS-13).
 
 @main
 struct MakeAppIcon {
@@ -44,11 +49,12 @@ struct MakeAppIcon {
 
     static func main() {
         let args = CommandLine.arguments
-        guard args.count == 3, ["ios", "mac"].contains(args[1]) else {
-            print("usage: make-app-icon ios|mac <out.png>"); exit(2)
+        guard args.count == 3, ["ios", "mac", "tile"].contains(args[1]) else {
+            print("usage: make-app-icon ios|mac|tile <out.png>"); exit(2)
         }
         let mac = args[1] == "mac"
-        let alpha: CGImageAlphaInfo = mac ? .premultipliedLast : .noneSkipLast
+        let tile = args[1] == "tile"
+        let alpha: CGImageAlphaInfo = mac || tile ? .premultipliedLast : .noneSkipLast
         guard let ctx = CGContext(data: nil, width: Int(S), height: Int(S), bitsPerComponent: 8,
                                   bytesPerRow: 0, space: space, bitmapInfo: alpha.rawValue)
         else { fatalError("context") }
@@ -64,6 +70,11 @@ struct MakeAppIcon {
             ctx.clip()
             ctx.translateBy(x: 100, y: 100)
             ctx.scaleBy(x: 824 / S, y: 824 / S)
+        } else if tile {
+            // The iOS icon's own corner, so it reads as the app's icon.
+            ctx.addPath(CGPath(roundedRect: CGRect(x: 0, y: 0, width: S, height: S),
+                               cornerWidth: S * 0.2237, cornerHeight: S * 0.2237, transform: nil))
+            ctx.clip()
         }
         drawArt(ctx)
 

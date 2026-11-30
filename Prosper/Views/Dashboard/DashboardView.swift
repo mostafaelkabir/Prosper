@@ -158,14 +158,28 @@ struct DashboardView: View {
 
     // MARK: - Header
 
+    /// The mark and the name, then the day (DS-13). Still: the reveal plays
+    /// only on the Screen Time screen and in Settings ▸ About.
     private var header: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(Date.now.formatted(.dateTime.weekday(.wide).month().day()).uppercased())
-                .labelCaps()
-            Text("Today")
-                .scaledFont(30, weight: .semibold)
-                .foregroundStyle(ProsperColor.ink)
-                .accessibilityAddTraits(.isHeader)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                GlanceTile(size: 30)
+                Text("Stolen Glance")
+                    .scaledFont(15, weight: .semibold)
+                    .tracking(-0.2)
+                    .foregroundStyle(ProsperColor.ink)
+                Spacer(minLength: 0)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("Stolen Glance")
+            VStack(alignment: .leading, spacing: 2) {
+                Text(Date.now.formatted(.dateTime.weekday(.wide).month().day()).uppercased())
+                    .labelCaps()
+                Text("Today")
+                    .scaledFont(30, weight: .semibold)
+                    .foregroundStyle(ProsperColor.ink)
+                    .accessibilityAddTraits(.isHeader)
+            }
         }
     }
 

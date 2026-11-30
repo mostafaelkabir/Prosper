@@ -1,0 +1,4 @@
+/* The helper's name in Login Items, Activity Monitor and permission prompts
+   (DS-13). The bundle stays StolenEyesAgent.app on disk. */
+"CFBundleName" = "Stolen Glance Helper";
+"CFBundleDisplayName" = "Stolen Glance Helper";

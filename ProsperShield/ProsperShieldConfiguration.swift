@@ -63,6 +63,7 @@ class ProsperShieldConfiguration: ShieldConfigurationDataSource {
 
         return ShieldConfiguration(
             backgroundBlurStyle: .systemThickMaterial,
+            icon: Self.mark,
             title: ShieldConfiguration.Label(text: "Guarded", color: .label),
             subtitle: ShieldConfiguration.Label(text: lines.joined(separator: "\n"), color: .secondaryLabel),
             primaryButtonLabel: ShieldConfiguration.Label(text: "Close", color: .white),
@@ -71,6 +72,10 @@ class ProsperShieldConfiguration: ShieldConfigurationDataSource {
     }
 
     // MARK: - Composition
+
+    /// The Stolen Glance tile on every block screen, so the screen says whose
+    /// lock this is (DS-13). Rendered by scripts/make-app-icon.swift (tile).
+    private static let mark = UIImage(named: "ShieldMark")
 
     private func makeConfiguration(targetName: String?) -> ShieldConfiguration {
         guard let block = SharedBlockState.active else {
@@ -98,6 +103,7 @@ class ProsperShieldConfiguration: ShieldConfigurationDataSource {
 
         return ShieldConfiguration(
             backgroundBlurStyle: .systemThickMaterial,
+            icon: Self.mark,
             title: ShieldConfiguration.Label(text: "Locked until \(until)", color: .label),
             subtitle: ShieldConfiguration.Label(text: lines.joined(separator: "\n"), color: .secondaryLabel),
             primaryButtonLabel: ShieldConfiguration.Label(text: "Close", color: .white),
@@ -110,6 +116,7 @@ class ProsperShieldConfiguration: ShieldConfigurationDataSource {
     private func fallback() -> ShieldConfiguration {
         ShieldConfiguration(
             backgroundBlurStyle: .systemThickMaterial,
+            icon: Self.mark,
             title: ShieldConfiguration.Label(text: "Locked by Stolen Glance", color: .label),
             subtitle: ShieldConfiguration.Label(text: "This is the block you set. It stays locked until the timer ends.\n\(LockExitCopy.shield)", color: .secondaryLabel),
             primaryButtonLabel: ShieldConfiguration.Label(text: "Close", color: .white),

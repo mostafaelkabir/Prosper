@@ -150,6 +150,7 @@
 		9A62373CE49096EBA693B2E9 /* WarningLevelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FDD526DB1A1B2B9440E486E /* WarningLevelTests.swift */; };
 		9A8DB93EE8E27B05A6E2A252 /* SharedBlockState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A3117ABCA17D288AC92D620 /* SharedBlockState.swift */; };
 		9BD78A31EBDD41C4CDDD200B /* UnblockSchedule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73A41F4E57173A9C17715B06 /* UnblockSchedule.swift */; };
+		9D7DD5B22312F741CD1D3A1E /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 4F9C2429463FB5D0F745A15C /* InfoPlist.strings */; };
 		9E5BA5877921BA559EF70E2C /* CoreExports.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF00BD105719ADF5B27514F4 /* CoreExports.swift */; };
 		9F83DBA9E981A08AC3AF51BC /* LabelDayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C1039C3F3DED7F1B0EA02AD /* LabelDayView.swift */; };
 		A098D783F01FD7E686FFE909 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74EF1BA9DD8B110676DBE404 /* DashboardView.swift */; };
@@ -181,6 +182,7 @@
 		B8742D2E3979E22EA03CCC0B /* LockComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F25C5A89EC5E58636D2C353 /* LockComponents.swift */; };
 		BD8A3F0C53C0D820F83D2BCB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B8F0966BDF79094A611FF59E /* Assets.xcassets */; };
 		BDA5A48EB89C2573422D8E60 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = EE5638E38E6EF1698733D6C4 /* Assets.xcassets */; };
+		BE8845CE8DE1FFF86A5542E6 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 0478A8D7772F71646E76605E /* InfoPlist.strings */; };
 		C0D834288E404B164164ABC4 /* BrandLogos.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 598D61B20E99F163D7BC83F2 /* BrandLogos.xcassets */; };
 		C2356B36E7B17E654EEAD5D0 /* BlockDomain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11E868A17200694E814150C7 /* BlockDomain.swift */; };
 		C25189A853DFA4C721F03E05 /* BlockDomainTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD3FAC08B7DA0AC5674ADDEB /* BlockDomainTests.swift */; };
@@ -206,6 +208,7 @@
 		D72C75CE46AA8C8DE8E2063A /* DayLedgerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F3A201724CAEB52AFAA4F43 /* DayLedgerTests.swift */; };
 		D7BC3CABD05073BD45FA97FF /* GlanceGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 710826DCEE13F9518628662D /* GlanceGeometry.swift */; };
 		D8207B01E4E77D1B5BEBB71F /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C72AD9387F5DEB57CF802404 /* MainTabView.swift */; };
+		DA446633CA0D8EAF8B4E7E72 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 674743DC00ED80480CB9506B /* Assets.xcassets */; };
 		DE67D5BA0B03001A1CB3F7C1 /* DayLedger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5960C99504B61FC8D5D189CC /* DayLedger.swift */; };
 		DF776A90C2D193EAEEF37BBB /* HoldTestHarness.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4759EA9BD38984E17CE8B26B /* HoldTestHarness.swift */; };
 		DF8C6AB45AA5BB28CAF26D56 /* UsageSummaryScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1560F3611FDB3127397CADBD /* UsageSummaryScene.swift */; };
@@ -354,6 +357,7 @@
 
 /* Begin PBXFileReference section */
 		00B4ABC1CFA6F0C70DAC220D /* WasteListEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WasteListEditor.swift; sourceTree = "<group>"; };
+		02C00B16D1E46BDF9F1D37E8 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		02C2D9278FF946A7376A8043 /* ProsperMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ProsperMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		037BAC3E9EC0431009ABE06C /* BlockSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockSession.swift; sourceTree = "<group>"; };
 		04B29499B23CFE16EA1384ED /* NightlyCheckInCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightlyCheckInCenter.swift; sourceTree = "<group>"; };
@@ -400,6 +404,7 @@
 		363E1B2D164246C5150D6D51 /* Prosper.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Prosper.entitlements; sourceTree = "<group>"; };
 		380FF60661EA74BC8735A26D /* BlockingService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockingService.swift; sourceTree = "<group>"; };
 		38C9B576702B9EC6D175DB06 /* ConnectedDevices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectedDevices.swift; sourceTree = "<group>"; };
+		394B2AFB2DD9CDCD05C9D85A /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		3974BFC7D4583121C9877996 /* UsageSummaryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageSummaryView.swift; sourceTree = "<group>"; };
 		4036DF70562D624D5EE1072F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		4097F8E71EB51F2DB41453F6 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
@@ -428,6 +433,7 @@
 		628D76C7AE1236649321F664 /* HabitComponentsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitComponentsTests.swift; sourceTree = "<group>"; };
 		6423C38528091E00C3CCB15F /* NightlyCheckIn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightlyCheckIn.swift; sourceTree = "<group>"; };
 		643BD5F882BBCEBFC2911F9D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		674743DC00ED80480CB9506B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		68D2F2EB4ABB65B26F5BC408 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		6AE69637163805466D518E49 /* UsageStat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageStat.swift; sourceTree = "<group>"; };
 		6B3E7EA6102F0EFAB9B4DDBF /* AdultContentGuardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdultContentGuardTests.swift; sourceTree = "<group>"; };
@@ -488,9 +494,11 @@
 		BBE6DA47D979165CC918A89E /* AuroraComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuroraComponents.swift; sourceTree = "<group>"; };
 		C0A5392C1BFA98EA99B7C63B /* StatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsView.swift; sourceTree = "<group>"; };
 		C0BEECE923A1EB6C084F9C26 /* ProsperMonitor.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ProsperMonitor.entitlements; sourceTree = "<group>"; };
+		C0DBD4B468213043AE9FDB22 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		C1AA96CDEAFCB0D075B0A442 /* HabitComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitComponents.swift; sourceTree = "<group>"; };
 		C3B1BEF5D973DD03548CDAB0 /* SharedClassification.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedClassification.swift; sourceTree = "<group>"; };
 		C4D0304E40C6D3D2B2E06FD1 /* InstallWindowService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstallWindowService.swift; sourceTree = "<group>"; };
+		C6885CB49102FFC8EEA8C0E1 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		C72AD9387F5DEB57CF802404 /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
 		C7EBF54D980A6B527089111C /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		C921D85686F2BC7C551A7F6E /* SyncRecords.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncRecords.swift; sourceTree = "<group>"; };
@@ -710,10 +718,12 @@
 			isa = PBXGroup;
 			children = (
 				648D6B3E4CE5526683F7CBD7 /* App */,
+				0478A8D7772F71646E76605E /* InfoPlist.strings */,
 				F4C2860CAB5A37DAD832B467 /* LaunchAgents */,
 				524A2AA6DE14393E5665FEF7 /* Model */,
 				15D9D77527EBF9C7D3DB825F /* Views */,
 				EE5638E38E6EF1698733D6C4 /* Assets.xcassets */,
+				C6885CB49102FFC8EEA8C0E1 /* Info.plist */,
 				9D582400D26C3672F0EEB21B /* ProsperMac.entitlements */,
 			);
 			path = ProsperMac;
@@ -740,10 +750,12 @@
 		45B2538BFB259A02EFDE6378 /* ProsperMacAgent */ = {
 			isa = PBXGroup;
 			children = (
+				4F9C2429463FB5D0F745A15C /* InfoPlist.strings */,
 				42C6D81C2D0BDC109D101AFA /* AgentRules.swift */,
 				316CCDE7E2CCA853010B9103 /* AgentSync.swift */,
 				1C3A0C6BEF9F036F4E93457F /* BrowserReader.swift */,
 				E0388E7FC8692B7C6FAFB06C /* Enforcer.swift */,
+				02C00B16D1E46BDF9F1D37E8 /* Info.plist */,
 				A17DBBD8586832D2DE479A76 /* Log.swift */,
 				4097F8E71EB51F2DB41453F6 /* main.swift */,
 				96A3CDD7E27DD1E3A84C79AC /* ProsperMacAgent.entitlements */,
@@ -930,6 +942,7 @@
 		A5C391FE50F4110CDE5939F9 /* ProsperShield */ = {
 			isa = PBXGroup;
 			children = (
+				674743DC00ED80480CB9506B /* Assets.xcassets */,
 				A3678B823AB6BEC5CE18E98B /* Info.plist */,
 				7462F6347B40E67D3D02E878 /* ProsperShield.entitlements */,
 				8F846C2B43899A6F1E4B4582 /* ProsperShieldConfiguration.swift */,
@@ -1356,6 +1369,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				BDA5A48EB89C2573422D8E60 /* Assets.xcassets in Resources */,
+				9D7DD5B22312F741CD1D3A1E /* InfoPlist.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1365,6 +1379,7 @@
 			files = (
 				876077B1BBC0121C305C2056 /* Assets.xcassets in Resources */,
 				C8F58173479351634B153A41 /* BrandLogos.xcassets in Resources */,
+				BE8845CE8DE1FFF86A5542E6 /* InfoPlist.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1372,6 +1387,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DA446633CA0D8EAF8B4E7E72 /* Assets.xcassets in Resources */,
 				079C061CEB172DF50D1A3968 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1734,6 +1750,25 @@
 		};
 /* End PBXTargetDependency section */
 
+/* Begin PBXVariantGroup section */
+		0478A8D7772F71646E76605E /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				394B2AFB2DD9CDCD05C9D85A /* en */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+		4F9C2429463FB5D0F745A15C /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				C0DBD4B468213043AE9FDB22 /* en */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
 /* Begin XCBuildConfiguration section */
 		04196037CC728672935F1AB6 /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -2021,7 +2056,8 @@
 				CURRENT_PROJECT_VERSION = 6;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Stolen Glance";
+				INFOPLIST_FILE = ProsperMac/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = StolenEyes;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_NSAppleEventsUsageDescription = "Stolen Glance reads the address of the browser tab you are on to count time per website and to close a tab on a blocked site. Only the site name is kept, never the page.";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
@@ -2049,7 +2085,8 @@
 				CURRENT_PROJECT_VERSION = 6;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Stolen Glance Agent";
+				INFOPLIST_FILE = ProsperMacAgent/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = StolenEyesAgent;
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSAppleEventsUsageDescription = "Stolen Glance reads the address of the browser tab you are on to count time per website and to close a tab on a blocked site. Only the site name is kept, never the page.";
 				INFOPLIST_KEY_NSScreenCaptureUsageDescription = "While the Adult Content Guard is on, Stolen Glance checks the window in front for explicit images on this Mac, with Apple's on-device classifier. Frames are never saved or sent anywhere.";
@@ -2196,7 +2233,8 @@
 				CURRENT_PROJECT_VERSION = 6;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Stolen Glance";
+				INFOPLIST_FILE = ProsperMac/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = StolenEyes;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_NSAppleEventsUsageDescription = "Stolen Glance reads the address of the browser tab you are on to count time per website and to close a tab on a blocked site. Only the site name is kept, never the page.";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
@@ -2224,7 +2262,8 @@
 				CURRENT_PROJECT_VERSION = 6;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Stolen Glance Agent";
+				INFOPLIST_FILE = ProsperMacAgent/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = StolenEyesAgent;
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSAppleEventsUsageDescription = "Stolen Glance reads the address of the browser tab you are on to count time per website and to close a tab on a blocked site. Only the site name is kept, never the page.";
 				INFOPLIST_KEY_NSScreenCaptureUsageDescription = "While the Adult Content Guard is on, Stolen Glance checks the window in front for explicit images on this Mac, with Apple's on-device classifier. Frames are never saved or sent anywhere.";
