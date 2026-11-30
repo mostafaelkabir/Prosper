@@ -1,0 +1,5 @@
+/* The name macOS shows for the app: menu bar, About, Quit, Finder, Dock and
+   Spotlight (DS-13). The bundle stays StolenEyes.app on disk, see CLAUDE.md
+   ("Names"); LSHasLocalizedDisplayName makes Finder and the Dock read this. */
+"CFBundleName" = "Stolen Glance";
+"CFBundleDisplayName" = "Stolen Glance";

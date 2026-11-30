@@ -9,6 +9,11 @@ The product ships as **Stolen Glance** (store name `Stolen Glance: App Blocker`;
 - **Prosper**: the repo, targets, bundle IDs (`com.mostafa.prosper…`), App Group, iCloud container and `Prosper.store`.
 - **StolenEyes** (the shipping name until REL-19): the Mac bundle and binaries (`StolenEyes.app`, `StolenEyesAgent`), `~/Library/Application Support/StolenEyes`, and the saved network filter's description. Renaming those needs an on-device install test, and must not orphan rules, a running lock or the guard.
 
+What people see still says Stolen Glance everywhere (DS-13):
+
+- **Mac**: the base `CFBundleDisplayName` is the file name (`StolenEyes`, `StolenEyesAgent`) on purpose: macOS only shows a localized name when the base one matches the file. `en.lproj/InfoPlist.strings` in `ProsperMac` and `ProsperMacAgent` plus `LSHasLocalizedDisplayName` (in their small `Info.plist`, merged with the generated one) make the menu bar, About, Quit, Finder, the Dock and Login Items say "Stolen Glance" and "Stolen Glance Helper". Do not set the base display name to "Stolen Glance": Finder then falls back to StolenEyes.
+- **Logo**: `GlanceTile` (`GlanceMark.swift`) is the app icon drawn small, placed as `scripts/make-app-icon.swift` places it; iPhone Today and the Mac sidebar name the app with it. The block screen's icon is `ShieldMark` in `ProsperShield/Assets.xcassets`, rendered by the same script (`tile` mode). Change the icon there and in both places together.
+
 ## Workflow — Basira first (mandatory)
 
 All tickets for this project live in **Basira**, Mostafa's local life-OS app: http://localhost:8001 → Work → company **Prosper** (linked to the "Prosper" project goal). Not GitHub issues, not ClickUp. A SessionStart hook (`scripts/basira-board.sh`, wired in `.claude/settings.json`) prints the board at the start of every Claude Code session.

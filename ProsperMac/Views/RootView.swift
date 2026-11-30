@@ -57,7 +57,8 @@ struct RootView: View {
 struct SidebarLockup: View {
     var body: some View {
         HStack(spacing: 9) {
-            GlanceMark().frame(width: 32, height: 32)
+            // The Dock icon, small (DS-13).
+            GlanceTile(size: 28)
             Text("Stolen Glance")
                 .scaledFont(15, weight: .semibold)
                 .tracking(-0.3)

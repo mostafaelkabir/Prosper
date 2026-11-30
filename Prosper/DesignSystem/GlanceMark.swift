@@ -70,6 +70,43 @@ struct GlanceMark: View {
     }
 }
 
+/// The app icon as a small tile (DS-13): the night field, the violet glow and
+/// the mark in its dark colours, placed exactly as `scripts/make-app-icon.swift`
+/// places it. Used where the app names itself (iPhone Today, the Mac sidebar),
+/// so the logo there is the one on the Home Screen and in the Dock. It stays
+/// dark in light mode, like the icon.
+struct GlanceTile: View {
+    var size: CGFloat = 32
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            RadialGradient(
+                colors: [Self.hex(0x1F2A48), Self.hex(0x0E1424), Self.hex(0x090D18)],
+                center: UnitPoint(x: 0.5, y: 430.0 / 1024),
+                startRadius: 0, endRadius: size * 760 / 1024
+            )
+            RadialGradient(
+                colors: [Self.hex(0xA58AFF).opacity(0.28), .clear],
+                center: UnitPoint(x: 0.5, y: 540.0 / 1024),
+                startRadius: 0, endRadius: size * 320 / 1024
+            )
+            GlanceMark()
+                .frame(width: size * 870 / 1024, height: size * 870 / 1024)
+                .offset(x: size * 77 / 1024, y: size * 72 / 1024)
+                .environment(\.colorScheme, .dark)
+        }
+        .frame(width: size, height: size)
+        .clipShape(RoundedRectangle(cornerRadius: size * 0.2237, style: .continuous))
+        .accessibilityHidden(true)
+    }
+
+    private static func hex(_ value: UInt) -> Color {
+        Color(red: Double((value >> 16) & 0xFF) / 255,
+              green: Double((value >> 8) & 0xFF) / 255,
+              blue: Double(value & 0xFF) / 255)
+    }
+}
+
 /// The launch reveal: the mark plays its five beats once, then the name
 /// unmasks beneath it. Never loops. Under Reduce Motion it is a short fade to
 /// the resting mark. VoiceOver hears the name once, as a heading.

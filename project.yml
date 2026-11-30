@@ -327,7 +327,9 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.mostafa.prosper.mac
         SWIFT_VERSION: "5.0"
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: Stolen Glance
+        # The base names match the file names on disk, as macOS requires before
+        # it shows the localized "Stolen Glance" from en.lproj (DS-13).
+        INFOPLIST_KEY_CFBundleDisplayName: StolenEyes
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
         # macOS holds the app responsible for the helper it launches, so the
         # consent prompts for the helper's Apple Events and screen capture are
@@ -339,6 +341,16 @@ targets:
         CODE_SIGN_STYLE: Automatic
         CURRENT_PROJECT_VERSION: 6
         MARKETING_VERSION: 0.1
+    # Finder, the Dock and the menu bar say Stolen Glance from
+    # en.lproj/InfoPlist.strings while the bundle stays StolenEyes.app (DS-13).
+    # Merged with the generated Info.plist, whose keys win; the base
+    # CFBundleName stays $(PRODUCT_NAME).
+    info:
+      path: ProsperMac/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSHasLocalizedDisplayName: true
     entitlements:
       path: ProsperMac/ProsperMac.entitlements
       properties:
@@ -372,7 +384,9 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.mostafa.prosper.mac.agent
         SWIFT_VERSION: "5.0"
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: Stolen Glance Agent
+        # Shown as "Stolen Glance Helper" from en.lproj (DS-13); the base name
+        # matches the file name, as macOS requires.
+        INFOPLIST_KEY_CFBundleDisplayName: StolenEyesAgent
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_KEY_LSUIElement: YES
         INFOPLIST_KEY_NSScreenCaptureUsageDescription: While the Adult Content Guard is on, Stolen Glance checks the window in front for explicit images on this Mac, with Apple's on-device classifier. Frames are never saved or sent anywhere.
@@ -382,6 +396,13 @@ targets:
         CURRENT_PROJECT_VERSION: 6
         MARKETING_VERSION: 0.1
         SKIP_INSTALL: YES
+    # Its name from en.lproj/InfoPlist.strings (DS-13).
+    info:
+      path: ProsperMacAgent/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSHasLocalizedDisplayName: true
     entitlements:
       path: ProsperMacAgent/ProsperMacAgent.entitlements
       properties:
