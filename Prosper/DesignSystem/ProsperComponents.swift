@@ -14,6 +14,26 @@ struct ProsperCard<Content: View>: View {
     }
 }
 
+/// The title of a tab, drawn by the app so Today and Insights open the same
+/// way: a line of caps saying which days, then the name (UX-35).
+struct PageTitle: View {
+    let eyebrow: String
+    let title: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(eyebrow)
+                .labelCaps()
+                .contentTransition(.opacity)
+            Text(title)
+                .scaledFont(30, weight: .semibold)
+                .foregroundStyle(ProsperColor.ink)
+                .accessibilityAddTraits(.isHeader)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
 /// The one big number that owns a screen. Value is SF Rounded tabular; an
 /// optional unit sits in ink2, and an optional delta reads sage (good) or ember.
 struct HeroNumber: View {

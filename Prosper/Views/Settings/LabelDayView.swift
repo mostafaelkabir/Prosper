@@ -187,7 +187,7 @@ struct LabelDayView: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
             .background(
-                (leftToLabel == 0 ? ProsperColor.sage : ProsperColor.accent).opacity(0.12),
+                ProsperColor.wash(leftToLabel == 0 ? ProsperColor.productive : ProsperColor.accent),
                 in: Capsule()
             )
             .animation(.spring(duration: 0.35, bounce: 0.3), value: leftToLabel)
@@ -307,7 +307,7 @@ struct LabelDayView: View {
                 .overlay(Capsule().strokeBorder(ProsperColor.line, lineWidth: 1))
                 .frame(minHeight: 44)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(AuroraPressStyle(depth: 0.95))
     }
 
     // MARK: Apps
@@ -391,16 +391,16 @@ struct LabelDayView: View {
                             .padding(.vertical, 10)
                             .padding(.horizontal, 12)
                             .background(ProsperColor.surface2)
-                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            .clipShape(RoundedRectangle(cornerRadius: AuroraShape.inset, style: .continuous))
                             .onSubmit(addSite)
                         Button("Add", action: addSite)
-                            .scaledFont(15, weight: .semibold)
+                            .buttonStyle(AuroraButtonStyle(quiet: true, compact: true))
                             .disabled(siteInput.trimmingCharacters(in: .whitespaces).isEmpty)
                     }
                     if let siteError {
                         Text(siteError)
                             .scaledFont(13)
-                            .foregroundStyle(ProsperColor.distracting)
+                            .foregroundStyle(ProsperColor.ember)
                     }
                     Text("A site you add starts as Distracting. Tap another label to change it; press and hold to remove it.")
                         .scaledFont(12)
@@ -660,16 +660,7 @@ struct LabelDayView: View {
     // MARK: - Card container
 
     private func card<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        content()
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(ProsperColor.surface)
-            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .strokeBorder(ProsperColor.line, lineWidth: 1)
-                    .allowsHitTesting(false) // don't let the border swallow taps on the controls inside
-            }
+        content().auroraCard()
     }
 
     // MARK: - Persistence
@@ -752,7 +743,7 @@ private struct LabelChips: View {
                         Capsule().fill(ProsperColor.surface2)
                         if selected {
                             Capsule()
-                                .fill(label.color.opacity(0.16))
+                                .fill(ProsperColor.wash(label.color))
                                 .overlay(Capsule().strokeBorder(label.color.opacity(0.55), lineWidth: 1.5))
                                 .matchedGeometryEffect(id: "chosen", in: tint)
                         }
@@ -761,7 +752,7 @@ private struct LabelChips: View {
                 .frame(minHeight: 44)
                 .contentShape(Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(AuroraPressStyle(depth: 0.94))
             .accessibilityLabel(label.shortTitle)
             .accessibilityAddTraits(selected ? .isSelected : [])
         }

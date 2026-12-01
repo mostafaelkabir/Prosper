@@ -43,7 +43,9 @@ struct TodayHeroReportView: View {
             VStack(alignment: .leading, spacing: 5) {
                 Text("Wasted").labelCaps() // range (Today / Last 7 days) is set by the segmented control above
                 Text(balance.distracting.usageFormatted)
-                    .font(.system(size: 38, weight: .semibold))
+                    // The same rounded numerals as every other headline
+                    // figure (UX-35).
+                    .font(ProsperFont.hero(38))
                     .monospacedDigit()
                     .foregroundStyle(ProsperColor.distracting)
                 Text("\(balance.total.usageFormatted) tracked in total")
@@ -112,7 +114,7 @@ struct TodayHeroReportView: View {
         .padding(.vertical, 10)
         .padding(.horizontal, 12)
         .background(ProsperColor.surface2)
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: AuroraShape.inset, style: .continuous))
     }
 
     // MARK: - Honest states

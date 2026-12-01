@@ -91,7 +91,7 @@ struct SetupFlowView: View {
 
     private var wasteStep: some View {
         VStack(spacing: 0) {
-            Form {
+            AuroraForm {
                 Section {
                     Text("Pick the apps that eat your time and Stolen Glance warns you when today's total crosses your threshold. Add sites too — they join your one-tap Focus block, though iOS can't time them for warnings.")
                         .font(.subheadline)
@@ -181,7 +181,7 @@ struct SetupFlowView: View {
             .font(.system(size: 40, weight: .semibold))
             .foregroundStyle(ProsperColor.accent)
             .frame(width: 96, height: 96)
-            .background(ProsperColor.accent.opacity(0.14))
+            .background(ProsperColor.accentWash)
             .clipShape(Circle())
             .accessibilityHidden(true)
     }

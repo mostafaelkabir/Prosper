@@ -37,7 +37,7 @@ struct SettingsView: View {
     /// so neither has a second editor here.
     var body: some View {
         NavigationStack {
-            Form {
+            AuroraForm {
                 protectionSection
                 habitsSection
                 connectedSection

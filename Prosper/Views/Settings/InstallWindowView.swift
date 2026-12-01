@@ -34,7 +34,7 @@ struct InstallWindowView: View {
 
     private func form(now: Date) -> some View {
         let availability = service.availability(now: now)
-        return Form {
+        return AuroraForm {
             heroSection(now: now)
             if let rule {
                 changeSection(rule: rule, availability: availability)

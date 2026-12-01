@@ -22,7 +22,7 @@ struct InsightsReportView: View {
         if scrolls {
             ScrollView {
                 patterns
-                    .padding(.horizontal, 16)
+                    .padding(.horizontal, 20)
                     .padding(.top, 16)
                     // Clears the floating tab bar, which overlays the report.
                     .padding(.bottom, 96)
@@ -93,7 +93,7 @@ struct InsightsReportView: View {
                 .scaledFont(22, weight: .semibold)
                 .foregroundStyle(ProsperColor.accent)
                 .frame(width: 44, height: 44)
-                .background(ProsperColor.accent.opacity(0.12), in: Circle())
+                .background(ProsperColor.accentWash, in: Circle())
                 .accessibilityHidden(true)
             Text("Still learning")
                 .font(ProsperFont.insight)
@@ -124,7 +124,8 @@ struct InsightsReportView: View {
     }
 }
 
-/// One insight, as a card: brand mark, serif headline, plain evidence.
+/// One insight, as a card: its mark in a violet tile, serif headline, plain
+/// evidence. The same surface as every other card (UX-35).
 struct InsightCardView: View {
     let card: InsightCard
 
@@ -133,7 +134,9 @@ struct InsightCardView: View {
             Image(systemName: card.systemImage)
                 .scaledFont(15, weight: .semibold)
                 .foregroundStyle(ProsperColor.accent)
-                .frame(width: 22)
+                .frame(width: 36, height: 36)
+                .background(ProsperColor.accentWash, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 Text(card.headline)
                     .font(ProsperFont.insight)
@@ -146,10 +149,7 @@ struct InsightCardView: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(ProsperColor.surface2)
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .auroraCard(padding: 14)
         .accessibilityElement(children: .combine)
     }
 }

@@ -172,14 +172,7 @@ struct DashboardView: View {
             }
             .accessibilityElement(children: .combine)
             .accessibilityLabel("Stolen Glance")
-            VStack(alignment: .leading, spacing: 2) {
-                Text(Date.now.formatted(.dateTime.weekday(.wide).month().day()).uppercased())
-                    .labelCaps()
-                Text("Today")
-                    .scaledFont(30, weight: .semibold)
-                    .foregroundStyle(ProsperColor.ink)
-                    .accessibilityAddTraits(.isHeader)
-            }
+            PageTitle(eyebrow: Date.now.formatted(.dateTime.weekday(.wide).month().day()), title: "Today")
         }
     }
 
@@ -255,14 +248,14 @@ struct DashboardView: View {
             .padding(.vertical, 14)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(filled ? ProsperColor.accent : ProsperColor.surface)
-            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: AuroraShape.card, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                RoundedRectangle(cornerRadius: AuroraShape.card, style: .continuous)
                     .strokeBorder(filled ? .clear : ProsperColor.line, lineWidth: 1)
             }
-            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: AuroraShape.card, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(AuroraPressStyle())
     }
 
     // MARK: - Active block
@@ -309,15 +302,9 @@ struct DashboardView: View {
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(ProsperColor.accent)
             }
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(ProsperColor.surface)
-            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(ProsperColor.line, lineWidth: 1)
-            }
+            .auroraCard()
         }
-        .buttonStyle(.plain)
+        .buttonStyle(AuroraPressStyle(depth: 0.985))
     }
 
     // MARK: - Actions

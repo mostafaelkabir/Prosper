@@ -79,7 +79,10 @@ struct BlockView: View {
                 }
             }
             .navigationTitle("Lock")
-            .navigationBarTitleDisplayMode(activeBlock == nil ? .large : .inline)
+            .navigationBarTitleDisplayMode(.inline)
+            // Idle, the page carries its own title, like Today and Insights
+            // (UX-35); a running lock keeps the bar.
+            .toolbar(activeBlock == nil ? .hidden : .visible, for: .navigationBar)
             .sensoryFeedback(.selection, trigger: pendingPrefill)
             .sheet(item: $pendingPrefill) { CreateBlockView(prefill: $0) }
             // Reloaded on every appearance: the list is also edited in Label
@@ -139,10 +142,9 @@ struct BlockView: View {
                     Button {
                         showAddToBlock = true
                     } label: {
-                        Label("Add apps or sites", systemImage: "plus.circle")
-                            .font(.subheadline.weight(.semibold))
+                        Label("Add apps or sites", systemImage: "plus")
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(AuroraButtonStyle(quiet: true, compact: true))
                     .sheet(isPresented: $showAddToBlock) {
                         AddToLockView(
                             lockedSelection: WasteSelectionCodec.decode(session.selectionData),
@@ -199,7 +201,7 @@ struct BlockView: View {
                 SchedulesCard(onChange: { scheduleRevision += 1 })
                     .padding(.horizontal, 20)
             }
-            .padding(.top, 8)
+            .padding(.top, 12)
             .padding(.bottom, 20)
         }
         .scrollBounceBehavior(.basedOnSize)
@@ -229,15 +231,7 @@ struct BlockView: View {
             Divider().overlay(ProsperColor.line)
             SitesPickRow(domains: $listDomains, chipCap: 8, onChange: saveBlockList)
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(ProsperColor.card)
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(ProsperColor.line, lineWidth: 1)
-                .allowsHitTesting(false)
-        }
+        .auroraCard()
         .padding(.horizontal, 20)
     }
 
@@ -266,6 +260,9 @@ struct BlockView: View {
             lock.window(containing: now).map { (lock, $0.end) }
         }
         return VStack(spacing: 10) {
+            PageTitle(eyebrow: running.isEmpty ? "Nothing is locked" : "Locked by a schedule", title: "Lock")
+                .padding(.horizontal, 20)
+                .padding(.bottom, 2)
             if let first = running.first {
                 let (lock, end) = first
                 Image(systemName: "lock.fill")
@@ -286,10 +283,9 @@ struct BlockView: View {
                 Button {
                     addingToSchedule = lock
                 } label: {
-                    Label("Add apps or sites", systemImage: "plus.circle")
-                        .font(.subheadline.weight(.semibold))
+                    Label("Add apps or sites", systemImage: "plus")
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(AuroraButtonStyle(quiet: true, compact: true))
             } else {
                 nothingLocked
             }
@@ -298,30 +294,17 @@ struct BlockView: View {
 
     /// Nothing locked: one quiet line, so the list, the lengths and the
     /// schedules get the screen (UX-30).
+    /// Under the title, which already says nothing is locked: the one line
+    /// on how this page works.
     private var nothingLocked: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: "lock.open")
-                .scaledFont(17, weight: .semibold)
-                .foregroundStyle(ProsperColor.ink2)
-                .padding(.top, 1)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Nothing is locked")
-                    .scaledFont(17, weight: .semibold)
-                    .foregroundStyle(ProsperColor.ink)
-                Text("Pick what, then how long. It can't be undone.")
-                    .scaledFont(14)
-                    .foregroundStyle(ProsperColor.ink2)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, 24)
-        .accessibilityElement(children: .combine)
+        Text("Pick what, then how long. It can't be undone.")
+            .scaledFont(14)
+            .foregroundStyle(ProsperColor.ink2)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20)
     }
 
-    /// How long, as the last step: the list is above, a length starts the
-    /// review. "Other" opens the same sheet for any other length.
     private var lockForRow: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Lock for").labelCaps()
@@ -336,8 +319,9 @@ struct BlockView: View {
                         pendingPrefill = prefill(duration: preset.duration)
                     }
                 }
-                // Opens the same sheet; its dial sets any other length.
-                lengthTile("Other", caption: "length") {
+                // Opens the same sheet; its dial sets any other length. Quiet,
+                // so the three one-tap lengths read as the offer (UX-35).
+                lengthTile("Other", caption: "length", quiet: true) {
                     pendingPrefill = prefill(duration: 30 * 60)
                 }
             }
@@ -353,28 +337,31 @@ struct BlockView: View {
         .padding(.horizontal, 20)
     }
 
-    private func lengthTile(_ label: String, caption: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
+    private func lengthTile(
+        _ label: String, caption: String, quiet: Bool = false, action: @escaping () -> Void
+    ) -> some View {
+        let ink = quiet ? ProsperColor.accent : ProsperColor.onAccent
+        return Button(action: action) {
             VStack(spacing: 3) {
                 Text(label)
-                    .font(.headline)
-                    .foregroundStyle(ProsperColor.onAccent)
+                    .scaledFont(17, weight: .semibold)
+                    .foregroundStyle(ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Text(caption)
                     .scaledFont(11, weight: .semibold)
                     .textCase(.uppercase)
                     .tracking(1.1)
-                    .foregroundStyle(ProsperColor.onAccent.opacity(0.85))
+                    .foregroundStyle(ink.opacity(quiet ? 1 : 0.85))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
-            .background(ProsperColor.accent)
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(quiet ? ProsperColor.accentWash : ProsperColor.accent)
+            .clipShape(RoundedRectangle(cornerRadius: AuroraShape.control, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(AuroraPressStyle(depth: 0.95))
         .accessibilityLabel(label == "Other" ? "Lock for another length" : "Lock for \(label)")
     }
 

@@ -141,18 +141,18 @@ struct AuroraHeroCard<Content: View>: View {
             .padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                RoundedRectangle(cornerRadius: AuroraShape.card, style: .continuous)
                     .fill(ProsperColor.surface)
                     .overlay(alignment: .topTrailing) {
                         RadialGradient(
                             colors: [ProsperColor.accent.opacity(0.18), .clear],
                             center: .topTrailing, startRadius: 0, endRadius: 240
                         )
-                        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: AuroraShape.card, style: .continuous))
                     }
             }
             .overlay {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                RoundedRectangle(cornerRadius: AuroraShape.card, style: .continuous)
                     .strokeBorder(ProsperColor.line, lineWidth: 1)
             }
     }
@@ -181,7 +181,7 @@ struct AuroraSegmented<T: Hashable>: View {
                         .foregroundStyle(selected ? ProsperColor.onAccent : ProsperColor.ink2)
                         .background {
                             if selected {
-                                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                RoundedRectangle(cornerRadius: AuroraShape.control - 4, style: .continuous)
                                     .fill(ProsperColor.accent)
                                     .matchedGeometryEffect(id: "segPill", in: pill)
                             }
@@ -193,7 +193,14 @@ struct AuroraSegmented<T: Hashable>: View {
         }
         .padding(4)
         .background(ProsperColor.surface)
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: AuroraShape.control, style: .continuous))
+        .overlay {
+            // The same hairline as a card, so the control has an edge on the
+            // page in light mode, where surface and ground are close.
+            RoundedRectangle(cornerRadius: AuroraShape.control, style: .continuous)
+                .strokeBorder(ProsperColor.line, lineWidth: 1)
+                .allowsHitTesting(false)
+        }
     }
 }
 
@@ -247,7 +254,7 @@ struct StreakStrip: View {
 
     private func cellFill(_ s: StreakDay.State) -> Color {
         switch s {
-        case .done: return ProsperColor.accent.opacity(0.22)
+        case .done: return ProsperColor.accentWashStrong
         case .current: return ProsperColor.accent
         case .upcoming: return ProsperColor.surface
         }
@@ -276,9 +283,9 @@ struct FocusCTA: View {
             .frame(minHeight: 45)
             .foregroundStyle(ProsperColor.onAccent)
             .background(ProsperColor.accent)
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: AuroraShape.control, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(AuroraPressStyle())
     }
 }
 

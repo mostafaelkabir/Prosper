@@ -113,10 +113,20 @@ Good habits get the short path, loosening gets the friction.
 Fewer components, two obvious moves, friction only where it loosens. Check a new card against this before adding it.
 
 - **Today** (iPhone) is the date, the setup card while unfinished, the check-in, a running lock, today's ring, then two tiles: **Label** and **Lock now** (the lock sheet with the block list in it, then the hold). The streak strip appears once a focus lock has counted. No range switch, insight card, opportunity or milestone cards on Today; ranges and patterns live on Insights.
-- **Insights** (iPhone) has three sections: Overview, Where it went (`.dayLedger`, with the Label button right above it), Patterns. The hour heatmap and the time/pickups sorts are off the screen; their report scenes remain in the extension.
+- **Insights** (iPhone) has three sections: Overview, Where it went (`.dayLedger`), Patterns. The Label button sits beside the title, so it is one tap from every section (UX-35). The hour heatmap and the time/pickups sorts are off the screen; their report scenes remain in the extension.
 - **Settings** (iPhone) is four groups of rows that open pages: Protection (guard, install window), Habits (check-in, `WarningsSettingsView`), devices and set up again, About (which carries how a block ends), then Delete my data. The block list is not edited in Settings (it is on the Lock tab) and labels are not given there (Today and Insights).
 - Anything that loosens a good habit uses `LoosenToggle` (`Prosper/Views/Components/LoosenToggle.swift`): off is a plain toggle, on shows the state and an ember `HoldToLock` to turn it off. Warnings, the third-warning phrase and the nightly check-in use it. Do not put a plain toggle on something that weakens protection.
 - **Mac**: Today is the ring, the running lock or `LockNowCard`, connected devices, then Where it went. Every usage row (Today and Insights) carries `MacLabelChips`: one click labels it, clicking the chosen label clears it, and a labelled row shows only its label until pointed at. Lock is Running now, the `RegularLockCard` ("Lock now", one hold) with "Lock something else…" opening `OneOffLockSheet`, then schedules. Removing a schedule is an ember `HoldToConfirmButton` (`tint:`), never a confirm click. Mac Insights is the ring, Each day, What stands out (attention sentences included), Top of the week and Urges you let pass.
+
+## Colours, shapes and buttons (UX-35)
+
+One meaning each, so Insights reads the same on every page. The rule is written out on `ProsperColor`.
+
+- **Colour.** On anything that shows time, a label colour means that label only: the ring, a ledger card, a row's bar (`UsageRow` tints its bar from the row's label), a badge. Violet (`accent`) is the brand, what you can tap or have selected, and time not split by label (the By day bars). Away from the numbers, `ember` is a caution or a control that loosens and `sage` is a protection that is on. Tints come from `accentWash`, `accentWashStrong`, `accentMuted` and `wash(_:)`, never a new opacity.
+- **Shapes.** `AuroraShape`: `card` 18, `control` 14, `inset` 12. Cards are `.auroraCard()`; do not hand-roll one.
+- **Buttons.** `AuroraButtonStyle()` is the next step (one per group), `quiet:` everything else drawn as a button, `compact:` when it sits in a line. A pick among several is `AuroraChoiceStyle(selected:)`. A tile, card or chip that draws itself takes `AuroraPressStyle`, never `.plain`, so every tap is felt. Committing stays `HoldToLock`. No system `.bordered` styles.
+- **Titles.** Today, Insights and Lock open with `PageTitle` (a line of caps, then the name) and hide the navigation bar; Insights says which dates the range covers. Settings and its pages are `AuroraForm`, a system form on the app's ground and surface.
+- **Tapping the numbers.** In Overview a tapped day takes over the By day caption; in Where it went the legend pills filter the page to one label. Both are state inside the report extension, which is the only kind of tap a hosted report can act on (a `Link` does nothing, UX-31). Unverified on a device.
 
 ## Data Models
 

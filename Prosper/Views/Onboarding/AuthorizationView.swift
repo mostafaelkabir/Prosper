@@ -64,18 +64,13 @@ struct AuthorizationView: View {
                 Button {
                     Task { await authManager.requestAuthorization() }
                 } label: {
-                    Group {
-                        if authManager.isRequesting {
-                            ProgressView()
-                        } else {
-                            Text("Grant Access")
-                                .font(.headline)
-                        }
+                    if authManager.isRequesting {
+                        ProgressView().tint(ProsperColor.onAccent)
+                    } else {
+                        Text("Grant Access")
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(AuroraButtonStyle())
                 .disabled(authManager.isRequesting)
             }
 
@@ -86,11 +81,8 @@ struct AuthorizationView: View {
                     }
                 } label: {
                     Text("Open Settings")
-                        .font(.headline)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(AuroraButtonStyle())
 
                 // Deep-linking straight to Screen Time is private API, so the
                 // route is spelled out instead of guessed at.
@@ -104,7 +96,7 @@ struct AuthorizationView: View {
             // user may have just changed it in Settings and come back.
             if !state.canRequest {
                 Button("Check again") { authManager.refresh() }
-                    .font(.subheadline)
+                    .buttonStyle(AuroraButtonStyle(quiet: true, compact: true))
                     .padding(.top, 4)
             }
         }

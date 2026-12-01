@@ -188,6 +188,7 @@
 		C25189A853DFA4C721F03E05 /* BlockDomainTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD3FAC08B7DA0AC5674ADDEB /* BlockDomainTests.swift */; };
 		C335C2911FC163251528FB99 /* WasteMarkLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4B907718CE3480B6A344EA4 /* WasteMarkLog.swift */; };
 		C38694944BB561C81CFD2ACB /* SharedClassification.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3B1BEF5D973DD03548CDAB0 /* SharedClassification.swift */; };
+		C4B02E2C6CB0F8CF615F7A47 /* AuroraForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A18177BFB0849E177EC5FA9 /* AuroraForm.swift */; };
 		C5BE0C275657ABC4D8328146 /* LockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12967D80A138F5D3F8C20F05 /* LockView.swift */; };
 		C60DAC22F6BABC82563F25D9 /* AuroraComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBE6DA47D979165CC918A89E /* AuroraComponents.swift */; };
 		C62350679C024BFD52F1F4B0 /* NightlyCheckInSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A0DA94C05E5A0142BC777E2 /* NightlyCheckInSettingsView.swift */; };
@@ -195,6 +196,7 @@
 		C841E7987E40EA05DEEE955D /* SnapshotRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85C6B8E7DFFD0C5FD72F8C7C /* SnapshotRenderer.swift */; };
 		C8F58173479351634B153A41 /* BrandLogos.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 598D61B20E99F163D7BC83F2 /* BrandLogos.xcassets */; };
 		C8FDD09917FE7507FE2DABDB /* HourlyUsage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B5141688CAF1B41179C2C0A /* HourlyUsage.swift */; };
+		C9A8F45E0E60032C545D9D55 /* InsightsChromeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55489A9A0074104F999AACC9 /* InsightsChromeTests.swift */; };
 		C9B921E02F7670AED35E7057 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 8207DF2CE8C728636D9D11BC /* PrivacyInfo.xcprivacy */; };
 		D02612A4A4FD2C8F9B20EBF2 /* com.mostafa.prosper.mac.agent.plist in CopyFiles */ = {isa = PBXBuildFile; fileRef = 10024DFBE65A2D39D3179C2E /* com.mostafa.prosper.mac.agent.plist */; };
 		D06F45F0A8759135C6DFB507 /* ScheduledLockTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D239C2ADE6F18E0D763BB916 /* ScheduledLockTests.swift */; };
@@ -392,6 +394,7 @@
 		25924556E992D9853F926D09 /* ProsperMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProsperMacApp.swift; sourceTree = "<group>"; };
 		2677B963A11AD8478F6F56CD /* ProsperMacFilter.systemextension */ = {isa = PBXFileReference; explicitFileType = "wrapper.system-extension"; includeInIndex = 0; path = ProsperMacFilter.systemextension; sourceTree = BUILT_PRODUCTS_DIR; };
 		274502090D98121945E85CBC /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		2A18177BFB0849E177EC5FA9 /* AuroraForm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuroraForm.swift; sourceTree = "<group>"; };
 		2A5E97C26A5DE91C35D4B711 /* UsageTrackingService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageTrackingService.swift; sourceTree = "<group>"; };
 		2C648096F2236C1D2415DB68 /* UserSettingsClassification.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserSettingsClassification.swift; sourceTree = "<group>"; };
 		2F6097C2D9290669E75B532A /* DayLedgerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayLedgerView.swift; sourceTree = "<group>"; };
@@ -425,6 +428,7 @@
 		4EE3998A79E6D9D942968FA2 /* AddToLockView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddToLockView.swift; sourceTree = "<group>"; };
 		4F3A201724CAEB52AFAA4F43 /* DayLedgerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayLedgerTests.swift; sourceTree = "<group>"; };
 		553A77A8345BE07979522611 /* PhoneSyncBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneSyncBuilder.swift; sourceTree = "<group>"; };
+		55489A9A0074104F999AACC9 /* InsightsChromeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsightsChromeTests.swift; sourceTree = "<group>"; };
 		5960C99504B61FC8D5D189CC /* DayLedger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayLedger.swift; sourceTree = "<group>"; };
 		598D61B20E99F163D7BC83F2 /* BrandLogos.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = BrandLogos.xcassets; sourceTree = "<group>"; };
 		5F5C6C2CDF5161016ECC4350 /* AdultDomains.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdultDomains.swift; sourceTree = "<group>"; };
@@ -886,6 +890,7 @@
 		7D2DC5A17B1E4A67D11E2DAE /* Components */ = {
 			isa = PBXGroup;
 			children = (
+				2A18177BFB0849E177EC5FA9 /* AuroraForm.swift */,
 				E39020E26FBCAFBBFF3D9AC5 /* LockTargetRows.swift */,
 				82494EF1C65E433C04829400 /* LoosenToggle.swift */,
 				AA69D8738643FA951B8746F2 /* OfferToSchedules.swift */,
@@ -908,6 +913,7 @@
 				CE78DC88E97B3184FD865FA8 /* GlanceMarkTests.swift */,
 				628D76C7AE1236649321F664 /* HabitComponentsTests.swift */,
 				3497187E783594907E0D1987 /* InsightAndFormattingTests.swift */,
+				55489A9A0074104F999AACC9 /* InsightsChromeTests.swift */,
 				208C9AB194B6A9A3D79BDE3F /* InstallWindowTests.swift */,
 				48DAF826595EED85C8C1BD65 /* NightlyCheckInTests.swift */,
 				A2837C2CC0E492090A5ED6D0 /* ReportLayoutTests.swift */,
@@ -1449,6 +1455,7 @@
 				B2E4AD5CF1565AD223D68F7D /* AdultDomains.swift in Sources */,
 				624F93588AEBAAD3E66A9CD8 /* AppInfo.swift in Sources */,
 				853B22820FDACA330350A95D /* AuroraComponents.swift in Sources */,
+				C4B02E2C6CB0F8CF615F7A47 /* AuroraForm.swift in Sources */,
 				500B54F4B4C9326266E5BB1B /* AuthorizationManager.swift in Sources */,
 				8B2119F694B7112EC25A63E6 /* AuthorizationView.swift in Sources */,
 				C2356B36E7B17E654EEAD5D0 /* BlockDomain.swift in Sources */,
@@ -1670,6 +1677,7 @@
 				F2F540344EE029E7C5E7638E /* GlanceMarkTests.swift in Sources */,
 				FE1129FFBCBD0FBA5CAB552A /* HabitComponentsTests.swift in Sources */,
 				A324D9560F9D546F013A149C /* InsightAndFormattingTests.swift in Sources */,
+				C9A8F45E0E60032C545D9D55 /* InsightsChromeTests.swift in Sources */,
 				03F11C0262E7DD87CB1BD330 /* InstallWindowTests.swift in Sources */,
 				E614E0741C4A650CFEADB73F /* NightlyCheckInTests.swift in Sources */,
 				8E071129296FFAB9CD681E77 /* ReportLayoutTests.swift in Sources */,

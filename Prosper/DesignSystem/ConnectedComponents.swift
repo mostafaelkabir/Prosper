@@ -50,7 +50,7 @@ struct RemoteDeviceCard: View {
             Spacer(minLength: 8)
             Text(updatedText)
                 .scaledFont(12)
-                .foregroundStyle(stale ? ProsperColor.distracting : ProsperColor.ink2)
+                .foregroundStyle(stale ? ProsperColor.ember : ProsperColor.ink2)
                 .multilineTextAlignment(.trailing)
         }
     }
@@ -281,9 +281,9 @@ struct ConnectedDevicesPanel: View {
 
     private var statusColor: Color {
         switch status.account {
-        case .available: status.lastError == nil ? ProsperColor.productive : ProsperColor.distracting
+        case .available: status.lastError == nil ? ProsperColor.sage : ProsperColor.ember
         case .unknown, .temporarilyUnavailable: ProsperColor.unclassified
-        case .noAccount, .restricted, .notInThisBuild: ProsperColor.distracting
+        case .noAccount, .restricted, .notInThisBuild: ProsperColor.ember
         }
     }
 }

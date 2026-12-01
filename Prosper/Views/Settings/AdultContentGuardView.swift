@@ -34,7 +34,7 @@ struct AdultContentGuardView: View {
     }
 
     var body: some View {
-        Form {
+        AuroraForm {
             heroSection
             coverageSection
             gapsSection

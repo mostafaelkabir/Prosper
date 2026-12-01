@@ -4,42 +4,108 @@ import SwiftUI
 // schedule (UX-30). Motion references are from 60fps.design; the content and
 // look are our own.
 
+// MARK: - Shapes
+
+/// The three corner radii on iPhone (UX-35). A card on the page, something
+/// you tap, and a tile or track inside a card. Pills stay `Capsule`.
+enum AuroraShape {
+    static let card: CGFloat = 18
+    static let control: CGFloat = 14
+    static let inset: CGFloat = 12
+}
+
 // MARK: - Card surface
 
 extension View {
-    /// The Aurora card: surface fill, 18pt continuous corners, hairline border.
+    /// The one card: `surface`, a hairline, `AuroraShape.card` corners.
     func auroraCard(padding: CGFloat = 16) -> some View {
         self
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(ProsperColor.surface)
-            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: AuroraShape.card, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                RoundedRectangle(cornerRadius: AuroraShape.card, style: .continuous)
                     .strokeBorder(ProsperColor.line, lineWidth: 1)
                     .allowsHitTesting(false)
             }
     }
 }
 
-/// The full-width violet action. `quiet` is the tinted second choice.
+// MARK: - Buttons
+//
+// One family (UX-35). Filled violet is the next step on a screen, and there
+// is one of it per group. Quiet (a violet wash) is everything else you can
+// tap that is drawn as a button. A choice among several is `AuroraChoiceStyle`.
+// Anything drawn by hand (a tile, a card, a chip) takes `AuroraPressStyle` so
+// it still answers a touch. Committing stays `HoldToLock`, in ink.
+
+/// What a press does to every button here: it sinks a little and comes back
+/// on a soft spring, so a tap has weight before the screen changes (Family's
+/// button press, 60fps.design/shots/family-backup-card-scale-on-button-click-transition).
+/// Under Reduce Motion it only dims.
+private struct PressFeedback: ViewModifier {
+    let pressed: Bool
+    var depth: CGFloat = 0.97
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(pressed ? 0.86 : 1)
+            .scaleEffect(pressed && !reduceMotion ? depth : 1)
+            .animation(reduceMotion ? nil : .spring(duration: 0.22, bounce: 0.3), value: pressed)
+    }
+}
+
+/// The page's button. Filled is the next step; `quiet` is a second choice
+/// beside it or an action inside a card. `compact` hugs its label, for a
+/// button that sits in a line of text or under a list.
 struct AuroraButtonStyle: ButtonStyle {
     var quiet = false
+    var compact = false
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaledFont(16, weight: .semibold)
+            .scaledFont(compact ? 15 : 16, weight: .semibold)
             .multilineTextAlignment(.center)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
-            .frame(maxWidth: .infinity, minHeight: 52)
+            .padding(.horizontal, compact ? 14 : 16)
+            .padding(.vertical, compact ? 8 : 12)
+            .frame(maxWidth: compact ? nil : .infinity, minHeight: compact ? 44 : 52)
             .foregroundStyle(quiet ? ProsperColor.accent : ProsperColor.onAccent)
-            .background(quiet ? ProsperColor.accent.opacity(0.14) : ProsperColor.accent)
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .opacity(isEnabled ? (configuration.isPressed ? 0.85 : 1) : 0.4)
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
-            .animation(.snappy(duration: 0.18), value: configuration.isPressed)
+            .background(quiet ? ProsperColor.accentWash : ProsperColor.accent)
+            .clipShape(RoundedRectangle(cornerRadius: AuroraShape.control, style: .continuous))
+            .opacity(isEnabled ? 1 : 0.4)
+            .modifier(PressFeedback(pressed: configuration.isPressed, depth: compact ? 0.96 : 0.98))
+    }
+}
+
+/// One of several to pick from (a length, a set of days, an answer): violet
+/// when chosen, `surface2` when not.
+struct AuroraChoiceStyle: ButtonStyle {
+    let selected: Bool
+    var circular = false
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(selected ? ProsperColor.onAccent : ProsperColor.ink)
+            .background(selected ? ProsperColor.accent : ProsperColor.surface2)
+            .clipShape(circular
+                ? AnyShape(Circle())
+                : AnyShape(RoundedRectangle(cornerRadius: AuroraShape.control, style: .continuous)))
+            .opacity(isEnabled ? 1 : 0.4)
+            .modifier(PressFeedback(pressed: configuration.isPressed, depth: 0.95))
+    }
+}
+
+/// For a control that draws itself: the press and nothing else.
+struct AuroraPressStyle: ButtonStyle {
+    var depth: CGFloat = 0.97
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .modifier(PressFeedback(pressed: configuration.isPressed, depth: depth))
     }
 }
 
@@ -341,11 +407,8 @@ struct DurationDial: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .frame(maxWidth: .infinity, minHeight: 44)
-                        .foregroundStyle(selected ? ProsperColor.onAccent : ProsperColor.ink)
-                        .background(selected ? ProsperColor.accent : ProsperColor.surface2)
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(AuroraChoiceStyle(selected: selected))
                 .accessibilityLabel(LockLength.spoken(minutes: mark))
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }

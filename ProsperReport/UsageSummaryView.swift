@@ -17,6 +17,8 @@ struct UsageSummaryView: View {
     /// The labels, read once per build of this view, so each row can show
     /// what it is filed under.
     @State private var labels = SharedClassification.load()
+    /// The day tapped in the By day chart. Nil shows the range.
+    @State private var pickedDay: Date?
 
     /// Largest single-day value on any ranked row, so every row's week strip is
     /// drawn to the same scale and rows stay comparable at a glance.
@@ -52,7 +54,7 @@ struct UsageSummaryView: View {
                 // Fill the width, or a short day (no chart, no lists) would
                 // shrink-wrap and float centred in the scroll view.
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal)
+                .padding(.horizontal, 20)
                 .padding(.top, 16)
                 // Clears the floating tab bar, which overlays the report.
                 .padding(.bottom, 96)
@@ -160,18 +162,35 @@ struct UsageSummaryView: View {
     // MARK: - By day
 
     /// One bar per day, growing from the baseline on appear (GrowPal stats,
-    /// see `ChartMotion.grow`), with the daily average as a quiet rule. The
-    /// biggest day is the one bar drawn full strength.
+    /// see `ChartMotion.grow`), with the daily average as a quiet rule.
+    ///
+    /// Violet, because a day's total is not split by label. The biggest day
+    /// is the one bar at full strength until a day is tapped; then that day
+    /// is, and the caption rolls over to its date and time (GO Club's graph,
+    /// 60fps.design/shots/go-club-graph-tap-text-animation). Tap it again to
+    /// go back to the average.
     private var dailyChart: some View {
         let peak = summary.days.map(\.duration).max() ?? 0
         let ceiling = max(peak / 60, 1) * 1.1
+        let picked = summary.days.first { $0.day == pickedDay }
         return VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
                 Text("By day").labelCaps()
                 Spacer()
-                Text("average \(summary.perDay.usageFormatted)")
-                    .scaledFont(12)
-                    .foregroundStyle(ProsperColor.ink2)
+                Group {
+                    if let picked {
+                        Text(picked.day.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))
+                        + Text("  \(picked.duration.usageFormatted)")
+                            .fontWeight(.semibold)
+                            .foregroundColor(ProsperColor.ink)
+                    } else {
+                        Text("average \(summary.perDay.usageFormatted)")
+                    }
+                }
+                .scaledFont(12)
+                .monospacedDigit()
+                .foregroundStyle(ProsperColor.ink2)
+                .contentTransition(.numericText())
             }
             Chart {
                 ForEach(summary.days) { day in
@@ -179,7 +198,7 @@ struct UsageSummaryView: View {
                         x: .value("Day", day.day, unit: .day),
                         y: .value("Minutes", grown ? day.duration / 60 : 0)
                     )
-                    .foregroundStyle(day.duration == peak ? ProsperColor.accent : ProsperColor.accent.opacity(0.45))
+                    .foregroundStyle(isInFocus(day, peak: peak) ? ProsperColor.accent : ProsperColor.accentMuted)
                     .cornerRadius(5)
                 }
                 RuleMark(y: .value("Average", summary.perDay / 60))
@@ -207,12 +226,43 @@ struct UsageSummaryView: View {
                     }
                 }
             }
+            .chartOverlay { proxy in
+                GeometryReader { geometry in
+                    Rectangle()
+                        .fill(.clear)
+                        .contentShape(Rectangle())
+                        .onTapGesture { location in
+                            pickDay(at: location, proxy: proxy, geometry: geometry)
+                        }
+                }
+            }
             .onFirstAppear($grown, animation: ChartMotion.grow)
             .frame(height: 170)
+            .sensoryFeedback(.selection, trigger: pickedDay)
             .accessibilityLabel("Screen time by day")
-            .accessibilityValue("Average \(summary.perDay.usageFormatted) a day")
+            .accessibilityValue(picked.map {
+                "\($0.day.formatted(.dateTime.weekday(.wide).month().day())), \($0.duration.usageFormatted)"
+            } ?? "Average \(summary.perDay.usageFormatted) a day")
         }
         .auroraCard()
+    }
+
+    private func isInFocus(_ day: DailyUsage, peak: TimeInterval) -> Bool {
+        if let pickedDay { return day.day == pickedDay }
+        return day.duration == peak
+    }
+
+    /// The bar under a tap. A bar covers its whole day on the axis, so the
+    /// date at the tap, cut to its day, is the bar.
+    private func pickDay(at location: CGPoint, proxy: ChartProxy, geometry: GeometryProxy) {
+        guard let plot = proxy.plotFrame else { return }
+        let x = location.x - geometry[plot].origin.x
+        guard let date: Date = proxy.value(atX: x) else { return }
+        let day = Calendar.current.startOfDay(for: date)
+        guard summary.days.contains(where: { $0.day == day }) else { return }
+        withAnimation(.snappy(duration: 0.22)) {
+            pickedDay = pickedDay == day ? nil : day
+        }
     }
 
     // MARK: - Top three
@@ -297,7 +347,8 @@ struct UsageRow: View {
     var peakDay: TimeInterval = 0
     /// Glyph for rows that are not an app or platform (categories).
     var fallbackSymbol: String? = nil
-    /// The saved labels; when given, the row ends in a badge naming its label.
+    /// The saved labels; when given, the row names its label and its bar
+    /// takes that label's colour.
     var labels: SharedClassification.Snapshot? = nil
 
     private var labelTarget: LabelTarget? { labels == nil ? nil : LabelTarget(item: item) }
@@ -312,19 +363,24 @@ struct UsageRow: View {
 
     private var showsStrip: Bool { peakDay > 0 && item.days.count > 1 }
 
+    /// The row's label, when the list shows labels at all.
+    private var timeClass: TimeClass? {
+        guard let labels, let target = labelTarget else { return nil }
+        return badgeClass(target, labels)
+    }
+
+    /// The bar is drawn in the label's colour, the same one the row has in
+    /// Where it went, so a colour means one thing on every Insights page
+    /// (UX-35). A list with no labels to show (categories) stays violet.
+    private var tint: Color {
+        guard labels != nil else { return ProsperColor.accent }
+        return (timeClass ?? .unclassified).color
+    }
+
     /// The row's bar grows in once, after the card it sits in has lifted.
     @State private var shown = false
 
     var body: some View {
-        HStack(alignment: .center, spacing: 6) {
-            rowContent
-            if let target = labelTarget, let labels {
-                LabelBadge(current: badgeClass(target, labels))
-            }
-        }
-    }
-
-    private var rowContent: some View {
         HStack(alignment: .center, spacing: 12) {
             UsageIcon(item, size: 38, fallbackSymbol: fallbackSymbol)
             VStack(alignment: .leading, spacing: 5) {
@@ -352,44 +408,43 @@ struct UsageRow: View {
         .accessibilityLabel(accessibleSummary)
     }
 
-    /// "12m a day · 18 pickups · 32 notifications" — only the parts that apply.
-    /// The pickup count is times this app was first after a pickup, not every
-    /// launch (QA-9).
+    /// "● Distracting · 12m a day · 18 pickups · 32 notifications", only the
+    /// parts that apply. The label is written out as well as coloured, so the
+    /// colour is never the only cue. The pickup count is times this app was
+    /// first after a pickup, not every launch (QA-9).
     @ViewBuilder
     private var detailLine: some View {
-        let parts = detailParts
-        if !parts.isEmpty {
+        let showsLabel = timeClass != nil && timeClass != .unclassified
+        let showsPickups = showDetails && item.pickups > 0
+        let showsNotifications = showDetails && item.notifications > 0
+        if showsLabel || dayCount > 1 || showsPickups || showsNotifications {
             HStack(spacing: 10) {
+                if showsLabel, let timeClass {
+                    LabelBadge(current: timeClass, plain: true)
+                }
                 if dayCount > 1 {
                     Text("\(item.perDay(over: dayCount).usageFormatted) a day")
                         .monospacedDigit()
                 }
-                if showDetails && item.pickups > 0 {
+                if showsPickups {
                     metric("\(item.pickups)", systemImage: "hand.tap.fill")
                 }
-                if showDetails && item.notifications > 0 {
+                if showsNotifications {
                     metric("\(item.notifications)", systemImage: "bell.fill")
                 }
                 Spacer(minLength: 0)
             }
             .scaledFont(11)
+            .lineLimit(1)
             .foregroundStyle(ProsperColor.ink2)
         }
-    }
-
-    private var detailParts: [String] {
-        var parts: [String] = []
-        if dayCount > 1 { parts.append("day") }
-        if showDetails && item.pickups > 0 { parts.append("pickups") }
-        if showDetails && item.notifications > 0 { parts.append("notifications") }
-        return parts
     }
 
     /// Share of the biggest row in this list.
     private var proportionBar: some View {
         GeometryReader { geo in
             Capsule()
-                .fill(ProsperColor.accent)
+                .fill(tint)
                 .frame(width: max(4, geo.size.width * item.duration / max(maxDuration, 1)))
                 .growIn(shown, delay: 0.15)
         }
@@ -406,7 +461,7 @@ struct UsageRow: View {
                     RoundedRectangle(cornerRadius: 2, style: .continuous)
                         .fill(ProsperColor.surface2)
                     RoundedRectangle(cornerRadius: 2, style: .continuous)
-                        .fill(ProsperColor.accent)
+                        .fill(tint)
                         .frame(height: max(2, stripHeight * day.duration / max(peakDay, 1)))
                         // Left to right, a day at a time (GrowPal stats).
                         .growIn(shown, axis: .vertical, delay: 0.15 + 0.03 * Double(index))
@@ -431,6 +486,7 @@ struct UsageRow: View {
 
     private var accessibleSummary: String {
         var text = "\(item.name), \(item.duration.usageFormatted)"
+        if let timeClass, timeClass != .unclassified { text += ", labelled \(timeClass.shortTitle)" }
         if dayCount > 1 { text += ", \(item.perDay(over: dayCount).usageFormatted) a day" }
         if showDetails && item.pickups > 0 { text += ", first app after \(item.pickups) pickups" }
         if showDetails && item.notifications > 0 { text += ", \(item.notifications) notifications" }

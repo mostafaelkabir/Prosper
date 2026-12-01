@@ -232,8 +232,8 @@ struct CreateBlockView: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(ProsperColor.ember.opacity(0.1))
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(ProsperColor.wash(ProsperColor.ember))
+        .clipShape(RoundedRectangle(cornerRadius: AuroraShape.inset, style: .continuous))
     }
 
     // MARK: - Commit
