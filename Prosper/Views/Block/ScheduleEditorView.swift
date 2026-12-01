@@ -177,12 +177,9 @@ struct ScheduleEditorView: View {
                             .scaledFont(14, weight: .semibold)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
-                            .frame(maxWidth: .infinity, minHeight: 40)
-                            .foregroundStyle(on ? ProsperColor.onAccent : ProsperColor.ink)
-                            .background(on ? ProsperColor.accent : ProsperColor.surface2)
-                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .frame(maxWidth: .infinity, minHeight: 44)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(AuroraChoiceStyle(selected: on))
                     .accessibilityAddTraits(on ? .isSelected : [])
                 }
             }
@@ -195,11 +192,8 @@ struct ScheduleEditorView: View {
                         Text(Calendar.current.veryShortWeekdaySymbols[weekday - 1])
                             .scaledFont(15, weight: .semibold)
                             .frame(maxWidth: .infinity, minHeight: 44)
-                            .foregroundStyle(on ? ProsperColor.onAccent : ProsperColor.ink)
-                            .background(on ? ProsperColor.accent : ProsperColor.surface2)
-                            .clipShape(Circle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(AuroraChoiceStyle(selected: on, circular: true))
                     .accessibilityLabel(Calendar.current.weekdaySymbols[weekday - 1])
                     .accessibilityAddTraits(on ? .isSelected : [])
                 }

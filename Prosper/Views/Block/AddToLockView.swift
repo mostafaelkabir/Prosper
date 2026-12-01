@@ -29,7 +29,7 @@ struct AddToLockView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            AuroraForm {
                 Section {
                     SelectionChips(selection: lockedSelection, typedDomains: lockedDomains, placeholderCount: lockedCount, cap: 24)
                         .frame(maxWidth: .infinity, alignment: .leading)

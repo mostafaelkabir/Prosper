@@ -172,14 +172,7 @@ struct DashboardView: View {
             }
             .accessibilityElement(children: .combine)
             .accessibilityLabel("Stolen Glance")
-            VStack(alignment: .leading, spacing: 2) {
-                Text(Date.now.formatted(.dateTime.weekday(.wide).month().day()).uppercased())
-                    .labelCaps()
-                Text("Today")
-                    .scaledFont(30, weight: .semibold)
-                    .foregroundStyle(ProsperColor.ink)
-                    .accessibilityAddTraits(.isHeader)
-            }
+            PageTitle(eyebrow: Date.now.formatted(.dateTime.weekday(.wide).month().day()), title: "Today")
         }
     }
 
@@ -211,7 +204,12 @@ struct DashboardView: View {
     /// close off the distracting ones. Both one tap from Today. Lock now opens
     /// the one lock sheet with the block list already in it, then a hold.
     private var actions: some View {
-        HStack(spacing: 10) {
+        // Side by side; one above the other when the text is too large for
+        // two to a row, where the titles broke a letter to a line (UX-27).
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: 10))
+            : AnyLayout(HStackLayout(spacing: 10))
+        return layout {
             actionTile(
                 hasAnyClassification ? "Label" : "Label apps",
                 caption: hasAnyClassification ? "Where it went" : "Start here",
@@ -255,14 +253,14 @@ struct DashboardView: View {
             .padding(.vertical, 14)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(filled ? ProsperColor.accent : ProsperColor.surface)
-            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: AuroraShape.card, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                RoundedRectangle(cornerRadius: AuroraShape.card, style: .continuous)
                     .strokeBorder(filled ? .clear : ProsperColor.line, lineWidth: 1)
             }
-            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: AuroraShape.card, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(AuroraPressStyle())
     }
 
     // MARK: - Active block
@@ -309,15 +307,9 @@ struct DashboardView: View {
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(ProsperColor.accent)
             }
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(ProsperColor.surface)
-            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(ProsperColor.line, lineWidth: 1)
-            }
+            .auroraCard()
         }
-        .buttonStyle(.plain)
+        .buttonStyle(AuroraPressStyle(depth: 0.985))
     }
 
     // MARK: - Actions

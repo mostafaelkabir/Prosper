@@ -54,7 +54,7 @@ struct SitePickerSheet: View {
                     if let error {
                         Text(error)
                             .scaledFont(13)
-                            .foregroundStyle(ProsperColor.distracting)
+                            .foregroundStyle(ProsperColor.ember)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     if let typedDomain, isNew(typedDomain) {
@@ -150,9 +150,9 @@ struct SitePickerSheet: View {
             }
             .padding(12)
             .background(ProsperColor.surface)
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: AuroraShape.control, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(AuroraPressStyle())
     }
 
     // MARK: - The grid
@@ -197,7 +197,7 @@ struct SitePickerSheet: View {
             .padding(.vertical, 10)
             .padding(.horizontal, 4)
             .frame(maxWidth: .infinity)
-            .background(chosen ? ProsperColor.accent.opacity(0.12) : ProsperColor.surface)
+            .background(chosen ? ProsperColor.accentWash : ProsperColor.surface)
             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
@@ -205,7 +205,7 @@ struct SitePickerSheet: View {
                     .allowsHitTesting(false)
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(AuroraPressStyle(depth: 0.96))
         .disabled(locked)
         .accessibilityLabel(platform.name)
         .accessibilityValue(locked ? "Locked now" : (chosen ? "Added" : "Not added"))

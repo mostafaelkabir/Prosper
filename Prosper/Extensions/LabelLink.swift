@@ -55,20 +55,23 @@ enum LabelTarget: Hashable {
 /// Unlabelled rows show nothing, so the list stays quiet.
 struct LabelBadge: View {
     let current: TimeClass
+    /// Dot and name with no capsule, for a row's detail line, where the bar
+    /// underneath already carries the colour (UX-35).
+    var plain = false
 
     var body: some View {
         if current != .unclassified {
-            HStack(spacing: 5) {
-                Circle().fill(current.color).frame(width: 7, height: 7)
+            HStack(spacing: plain ? 4 : 5) {
+                Circle().fill(current.color).frame(width: plain ? 6 : 7, height: plain ? 6 : 7)
                 Text(current.shortTitle)
-                    .scaledFont(12, weight: .semibold)
+                    .scaledFont(plain ? 11 : 12, weight: .semibold)
             }
             .foregroundStyle(current.color)
             .lineLimit(1)
             .fixedSize()
-            .padding(.horizontal, 9)
-            .padding(.vertical, 5)
-            .background(current.color.opacity(0.13), in: Capsule())
+            .padding(.horizontal, plain ? 0 : 9)
+            .padding(.vertical, plain ? 0 : 5)
+            .background(plain ? .clear : ProsperColor.wash(current.color), in: Capsule())
             .accessibilityElement(children: .combine)
             .accessibilityLabel("Labelled \(current.shortTitle)")
         }

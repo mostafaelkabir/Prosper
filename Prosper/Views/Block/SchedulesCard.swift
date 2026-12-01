@@ -97,7 +97,7 @@ struct SchedulesCard: View {
                         .foregroundStyle(ProsperColor.accent)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 8)
-                        .background(ProsperColor.accent.opacity(0.14))
+                        .background(ProsperColor.accentWash)
                         .clipShape(Capsule())
                 }
                 .disabled(isFull)
@@ -163,9 +163,9 @@ struct SchedulesCard: View {
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(ProsperColor.surface2)
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: AuroraShape.control, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(AuroraPressStyle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Add \(sample.name) schedule, \(sample.timeRangeText), \(sample.daysText)")
         .accessibilityAddTraits(.isButton)
@@ -186,7 +186,7 @@ struct SchedulesCard: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 12) {
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(frozenUntil == nil ? ProsperColor.accent.opacity(0.14) : ProsperColor.accent)
+                        .fill(frozenUntil == nil ? ProsperColor.accentWash : ProsperColor.accent)
                         .frame(width: 40, height: 40)
                         .overlay(
                             Image(systemName: frozenUntil == nil ? lock.symbol : "lock.fill")
@@ -221,7 +221,7 @@ struct SchedulesCard: View {
             }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(AuroraPressStyle(depth: 0.985))
     }
 
     // MARK: - Actions

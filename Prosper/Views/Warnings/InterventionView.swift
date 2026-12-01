@@ -129,9 +129,9 @@ struct InterventionView: View {
                     .frame(minHeight: 45)
                     .foregroundStyle(canAcknowledge ? ProsperColor.ink2 : ProsperColor.unclassified)
                     .background(ProsperColor.surface)
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: AuroraShape.control, style: .continuous))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(AuroraPressStyle())
             .disabled(!canAcknowledge)
 
             if requiresPhrase {

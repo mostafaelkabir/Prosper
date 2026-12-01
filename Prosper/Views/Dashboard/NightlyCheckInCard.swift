@@ -22,14 +22,7 @@ struct NightlyCheckInCard: View {
         // Re-evaluated each minute so the question appears at 6 PM on its own.
         TimelineView(.everyMinute) { context in
             content(now: context.date)
-                .padding(16)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(ProsperColor.surface)
-                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .strokeBorder(ProsperColor.line, lineWidth: 1)
-                }
+                .auroraCard()
         }
     }
 
@@ -95,12 +88,9 @@ struct NightlyCheckInCard: View {
         Button(action: action) {
             Label(title, systemImage: systemImage)
                 .scaledFont(15, weight: .semibold)
-                .frame(maxWidth: .infinity, minHeight: 45)
-                .foregroundStyle(filled ? ProsperColor.onAccent : ProsperColor.ink)
-                .background(filled ? ProsperColor.accent : ProsperColor.surface2)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .frame(maxWidth: .infinity, minHeight: 48)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(AuroraChoiceStyle(selected: filled))
     }
 
     private func answer(_ outcome: CheckInOutcome, day: Date) {
@@ -255,6 +245,10 @@ struct WinStrip: View {
                     WinCell(day: day, order: index, wave: celebrating)
                     Text(day.label)
                         .scaledFont(10)
+                        // Seven to a row: shrink at large text rather than
+                        // break a day a letter to a line (UX-27).
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.4)
                         .foregroundStyle(ProsperColor.ink2)
                 }
                 .frame(maxWidth: .infinity)
@@ -297,7 +291,7 @@ private struct WinCell: View {
 
     var body: some View {
         ZStack {
-            shape.fill(isWon ? ProsperColor.accent.opacity(0.22) : ProsperColor.surface2)
+            shape.fill(isWon ? ProsperColor.accentWashStrong : ProsperColor.surface2)
             if (day.isToday && day.outcome == nil) || !landed {
                 shape.strokeBorder(ProsperColor.accent, lineWidth: 1.5)
             }

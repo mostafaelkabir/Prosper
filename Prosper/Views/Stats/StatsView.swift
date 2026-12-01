@@ -10,6 +10,30 @@ struct StatsView: View {
         case week = "7 days"
         case month = "30 days"
         var id: String { rawValue }
+
+        /// Days before the last day that the range begins.
+        var daysBack: Int {
+            switch self {
+            case .day: 0
+            case .week: UsageReportFilter.sevenDaysBack
+            case .month: UsageReportFilter.thirtyDaysBack
+            }
+        }
+
+        /// Which days the range covers, said as dates over the title:
+        /// "Tuesday, Dec 1" or "Nov 25 – Dec 1". The filters are rolling days
+        /// ending today, not a calendar week or month (QA-9), and this takes
+        /// its start from the same arithmetic they use.
+        func caption(endingOn day: Date, calendar: Calendar = .current, locale: Locale = .current) -> String {
+            var wide = Date.FormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone)
+                .weekday(.wide).month().day()
+            wide.capitalizationContext = .beginningOfSentence
+            guard daysBack > 0 else { return day.formatted(wide) }
+            let start = UsageReportFilter.startDate(daysBack: daysBack, now: day, calendar: calendar)
+            let short = Date.FormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone)
+                .month(.abbreviated).day()
+            return "\(start.formatted(short)) – \(day.formatted(short))"
+        }
     }
 
     /// Three, not four (UX-32): the hour heatmap and the extra sorts of the
@@ -40,25 +64,55 @@ struct StatsView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                AuroraSegmented(
-                    options: Range.allCases.map { ($0, $0.rawValue) },
-                    selection: rangeSelection
-                )
-                .padding(.horizontal)
-                .padding(.top, 6)
+                // The title, the range and the sections stay put above the
+                // report, so past the first accessibility size they stop
+                // growing, the way a navigation bar does: at the largest
+                // sizes they left the report a sliver of the screen (UX-27).
+                // The report itself scrolls and keeps growing.
+                VStack(spacing: 0) {
+                    // The app's own title, like Today's: the system's large title
+                    // never collapsed here (the report scrolls, not the page), so
+                    // it only cost the first sixth of the screen (UX-35).
+                    // Side by side; the button drops under the title when the
+                    // text is too large for both on a line (UX-27).
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .bottom, spacing: 12) {
+                            title
+                            labelButton
+                        }
+                        VStack(alignment: .leading, spacing: 10) {
+                            title
+                            labelButton
+                        }
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.top, 12)
+                    .padding(.bottom, 12)
 
-                SectionIndex(sections: Section.allCases.map(\.rawValue), selection: sectionSelection)
-                    .padding(.horizontal)
-                    .padding(.vertical, 10)
+                    AuroraSegmented(
+                        options: Range.allCases.map { ($0, $0.rawValue) },
+                        selection: rangeSelection
+                    )
+                    .padding(.horizontal, 20)
 
-                if isFirstDay {
-                    Text("Screen Time fills in through the day, so early numbers may be incomplete.")
-                        .font(.caption)
-                        .foregroundStyle(ProsperColor.ink3)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal)
-                        .padding(.bottom, 6)
+                    SectionIndex(sections: Section.allCases.map(\.rawValue), selection: sectionSelection)
+                        // Three names share one line, so they stop a step
+                        // earlier than the rest, like a tab bar.
+                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                        .padding(.horizontal, 20)
+                        .padding(.top, 12)
+
+                    if isFirstDay {
+                        Text("Screen Time fills in through the day, so early numbers may be incomplete.")
+                            .font(.caption)
+                            .foregroundStyle(ProsperColor.ink3)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 20)
+                            .padding(.top, 8)
+                            .padding(.bottom, 6)
+                    }
                 }
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
 
                 Divider().overlay(ProsperColor.line)
 
@@ -79,6 +133,7 @@ struct StatsView: View {
             }
             .background(ProsperColor.ground)
             .navigationTitle("Insights")
+            .toolbar(.hidden, for: .navigationBar)
             .tracksReportDay($reportDay)
             .sheet(isPresented: $showLabelDay) { NavigationStack { LabelDayView() } }
         }
@@ -99,6 +154,26 @@ struct StatsView: View {
             travel = (all.firstIndex(of: new) ?? 0) >= (all.firstIndex(of: range) ?? 0) ? 1 : -1
             range = new
         })
+    }
+
+    private var rangeCaption: String { range.caption(endingOn: reportDay) }
+
+    private var title: some View {
+        PageTitle(eyebrow: rangeCaption, title: "Insights")
+            .animation(.snappy(duration: 0.26), value: range)
+    }
+
+    /// One tap to the Label page from any section: every section shows
+    /// labels now, so the way to change one is by the title, not inside a
+    /// single section (UX-29, UX-35).
+    private var labelButton: some View {
+        Button {
+            showLabelDay = true
+        } label: {
+            Label("Label", systemImage: "tag.fill")
+        }
+        .buttonStyle(AuroraButtonStyle(quiet: true, compact: true))
+        .accessibilityLabel("Label apps and sites")
     }
 
     /// In: a short slide from the side of travel, fading up. Out: a quick
@@ -124,33 +199,7 @@ struct StatsView: View {
         case .overview:
             UsageReportView(filter: dailyFilter, context: .overview)
         case .ledger:
-            VStack(spacing: 0) {
-                // Right over the list it changes: one tap to the Label page
-                // (UX-29, UX-32).
-                Button {
-                    showLabelDay = true
-                } label: {
-                    HStack(spacing: 8) {
-                        Image(systemName: "tag.fill")
-                            .accessibilityHidden(true)
-                        Text("Label apps and sites")
-                            .scaledFont(14, weight: .semibold)
-                        Spacer(minLength: 0)
-                        Image(systemName: "chevron.right")
-                            .font(.footnote.weight(.semibold))
-                            .accessibilityHidden(true)
-                    }
-                    .foregroundStyle(ProsperColor.accent)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 11)
-                    .background(ProsperColor.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .padding(.horizontal)
-                .padding(.top, 12)
-                UsageReportView(filter: dailyFilter, context: .dayLedger)
-            }
+            UsageReportView(filter: dailyFilter, context: .dayLedger)
         case .patterns:
             // The ranked insights for the range, all of them. This section
             // was a placeholder (UX-30).

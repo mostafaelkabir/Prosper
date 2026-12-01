@@ -35,7 +35,7 @@ struct NightlyCheckInSettingsView: View {
     }
 
     var body: some View {
-        Form {
+        AuroraForm {
             Section {
                 // On with a tap, off only with a hold (UX-32).
                 LoosenToggle(title: "Ask me every night", offTitle: "Hold to stop asking", isOn: enabled)

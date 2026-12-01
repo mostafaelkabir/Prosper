@@ -24,7 +24,7 @@ struct WarningsSettingsView: View {
     private var settings: UserSettings { UserSettings.current(context: modelContext) }
 
     var body: some View {
-        Form {
+        AuroraForm {
             Section {
                 LoosenToggle(
                     title: "Warn me about distracting time",

@@ -11,6 +11,18 @@ import SwiftUI
 ///
 /// Every text colour meets WCAG AA (4.5:1) on `background`, `surface` and
 /// `surface2` in both appearances (UX-27); check before changing a value.
+///
+/// One meaning per colour (UX-35):
+/// - On anything that shows time (the ring, a ledger card, a row's bar, a
+///   badge) a label colour means that label and nothing else.
+/// - `accent` is the brand and what you can tap or have selected. On a chart
+///   it marks time that is not split by label (a day's total, a share).
+/// - Away from the numbers, `ember` is a caution (a warning, an error, a
+///   control that loosens) and `sage` is a protection that is on or a job
+///   done. Use those two names there, and the label names on usage.
+/// - `ink` commits (`HoldToLock`); `ink2` and `ink3` are quiet text.
+/// - Tints behind a control or a chosen cell come from `accentWash`,
+///   `accentWashStrong` and `wash(_:)`, not a new opacity each time.
 public enum ProsperColor {
     // MARK: Aurora surfaces & text
     public static let background = dynamic(dark: 0x090D18, light: 0xF3F2FC)
@@ -24,6 +36,15 @@ public enum ProsperColor {
     // MARK: Brand + on-accent
     public static let accent     = dynamic(dark: 0xA58AFF, light: 0x6144DE)
     public static let onAccent   = dynamic(dark: 0x111524, light: 0xFFFFFF)
+    /// The tint behind a quiet control, an icon tile or a chosen row.
+    public static let accentWash = accent.opacity(0.14)
+    /// A filled cell that is not the current one (a won night, a done day).
+    public static let accentWashStrong = accent.opacity(0.22)
+    /// A bar that is part of a set but not the one in focus.
+    public static let accentMuted = accent.opacity(0.45)
+
+    /// The tint behind a badge or chip in a label's colour.
+    public static func wash(_ color: Color) -> Color { color.opacity(0.14) }
 
     // MARK: The four time classes
     public static let productive    = dynamic(dark: 0x58E4B3, light: 0x08765C)
@@ -39,7 +60,9 @@ public enum ProsperColor {
     public static let card2  = surface2
     public static let ink3   = unclassified
     public static let slate  = accent
+    /// A caution: a warning, an error, anything that loosens.
     public static let ember  = distracting
+    /// A protection that is on, or a job done.
     public static let sage   = productive
 
     private static func dynamic(dark: UInt, light: UInt) -> Color {

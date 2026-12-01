@@ -44,7 +44,7 @@ struct AppsPickRow: View {
                     isEmpty: count == 0
                 )
             }
-            .buttonStyle(.plain)
+            .buttonStyle(AuroraPressStyle(depth: 0.985))
             .accessibilityHint("Opens Apple's app list")
             // On the row that is always there, not on the Group: a modifier
             // on a Group lands on every child, which would present twice.
@@ -94,7 +94,7 @@ struct SitesPickRow: View {
                     isEmpty: domains.isEmpty
                 )
             }
-            .buttonStyle(.plain)
+            .buttonStyle(AuroraPressStyle(depth: 0.985))
             .sheet(isPresented: $showPicker) {
                 SitePickerSheet(domains: $domains, lockedDomains: lockedDomains, title: title, onChange: onChange)
             }
@@ -140,7 +140,7 @@ struct PickRowLabel: View {
     var body: some View {
         HStack(spacing: 12) {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(ProsperColor.accent.opacity(0.14))
+                .fill(ProsperColor.accentWash)
                 .frame(width: 40, height: 40)
                 .overlay(
                     Image(systemName: symbol)
@@ -164,7 +164,7 @@ struct PickRowLabel: View {
                 .foregroundStyle(isEmpty ? ProsperColor.onAccent : ProsperColor.accent)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
-                .background(isEmpty ? ProsperColor.accent : ProsperColor.accent.opacity(0.14))
+                .background(isEmpty ? ProsperColor.accent : ProsperColor.accentWash)
                 .clipShape(Capsule())
         }
         .contentShape(Rectangle())
