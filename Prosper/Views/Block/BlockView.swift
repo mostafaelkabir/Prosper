@@ -305,6 +305,8 @@ struct BlockView: View {
             .padding(.horizontal, 20)
     }
 
+    /// How long, as the last step: the list is above, a length starts the
+    /// review. "Other" opens the same sheet for any other length.
     private var lockForRow: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Lock for").labelCaps()
