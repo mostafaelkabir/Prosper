@@ -165,6 +165,10 @@ struct SectionIndex: View {
                         Text(title)
                             .font(.subheadline.weight(selected ? .semibold : .regular))
                             .foregroundStyle(selected ? ProsperColor.ink : ProsperColor.ink3)
+                            // Three names on one line: shrink before
+                            // breaking a word across two (UX-27).
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
                         ZStack {
                             Rectangle().fill(.clear).frame(height: 2)
                             if selected {

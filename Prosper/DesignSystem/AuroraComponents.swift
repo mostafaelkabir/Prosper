@@ -176,6 +176,8 @@ struct AuroraSegmented<T: Hashable>: View {
                 } label: {
                     Text(opt.label)
                         .font(.subheadline.weight(.medium))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 10)
                         .foregroundStyle(selected ? ProsperColor.onAccent : ProsperColor.ink2)
@@ -244,6 +246,8 @@ struct StreakStrip: View {
                         .frame(height: 33)
                         Text(day.label)
                             .scaledFont(10)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.4)
                             .foregroundStyle(ProsperColor.ink2)
                     }
                     .frame(maxWidth: .infinity)

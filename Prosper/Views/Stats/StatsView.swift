@@ -64,46 +64,55 @@ struct StatsView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                // The app's own title, like Today's: the system's large title
-                // never collapsed here (the report scrolls, not the page), so
-                // it only cost the first sixth of the screen (UX-35).
-                HStack(alignment: .bottom, spacing: 12) {
-                    PageTitle(eyebrow: rangeCaption, title: "Insights")
-                        .animation(.snappy(duration: 0.26), value: range)
-                    // One tap to the Label page from any section: every
-                    // section shows labels now, so the way to change one is
-                    // by the title, not inside a single section (UX-29, UX-35).
-                    Button {
-                        showLabelDay = true
-                    } label: {
-                        Label("Label", systemImage: "tag.fill")
+                // The title, the range and the sections stay put above the
+                // report, so past the first accessibility size they stop
+                // growing, the way a navigation bar does: at the largest
+                // sizes they left the report a sliver of the screen (UX-27).
+                // The report itself scrolls and keeps growing.
+                VStack(spacing: 0) {
+                    // The app's own title, like Today's: the system's large title
+                    // never collapsed here (the report scrolls, not the page), so
+                    // it only cost the first sixth of the screen (UX-35).
+                    // Side by side; the button drops under the title when the
+                    // text is too large for both on a line (UX-27).
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .bottom, spacing: 12) {
+                            title
+                            labelButton
+                        }
+                        VStack(alignment: .leading, spacing: 10) {
+                            title
+                            labelButton
+                        }
                     }
-                    .buttonStyle(AuroraButtonStyle(quiet: true, compact: true))
-                    .accessibilityLabel("Label apps and sites")
-                }
-                .padding(.horizontal, 20)
-                .padding(.top, 12)
-                .padding(.bottom, 12)
-
-                AuroraSegmented(
-                    options: Range.allCases.map { ($0, $0.rawValue) },
-                    selection: rangeSelection
-                )
-                .padding(.horizontal, 20)
-
-                SectionIndex(sections: Section.allCases.map(\.rawValue), selection: sectionSelection)
                     .padding(.horizontal, 20)
                     .padding(.top, 12)
+                    .padding(.bottom, 12)
 
-                if isFirstDay {
-                    Text("Screen Time fills in through the day, so early numbers may be incomplete.")
-                        .font(.caption)
-                        .foregroundStyle(ProsperColor.ink3)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    AuroraSegmented(
+                        options: Range.allCases.map { ($0, $0.rawValue) },
+                        selection: rangeSelection
+                    )
+                    .padding(.horizontal, 20)
+
+                    SectionIndex(sections: Section.allCases.map(\.rawValue), selection: sectionSelection)
+                        // Three names share one line, so they stop a step
+                        // earlier than the rest, like a tab bar.
+                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                         .padding(.horizontal, 20)
-                        .padding(.top, 8)
-                        .padding(.bottom, 6)
+                        .padding(.top, 12)
+
+                    if isFirstDay {
+                        Text("Screen Time fills in through the day, so early numbers may be incomplete.")
+                            .font(.caption)
+                            .foregroundStyle(ProsperColor.ink3)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 20)
+                            .padding(.top, 8)
+                            .padding(.bottom, 6)
+                    }
                 }
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
 
                 Divider().overlay(ProsperColor.line)
 
@@ -148,6 +157,24 @@ struct StatsView: View {
     }
 
     private var rangeCaption: String { range.caption(endingOn: reportDay) }
+
+    private var title: some View {
+        PageTitle(eyebrow: rangeCaption, title: "Insights")
+            .animation(.snappy(duration: 0.26), value: range)
+    }
+
+    /// One tap to the Label page from any section: every section shows
+    /// labels now, so the way to change one is by the title, not inside a
+    /// single section (UX-29, UX-35).
+    private var labelButton: some View {
+        Button {
+            showLabelDay = true
+        } label: {
+            Label("Label", systemImage: "tag.fill")
+        }
+        .buttonStyle(AuroraButtonStyle(quiet: true, compact: true))
+        .accessibilityLabel("Label apps and sites")
+    }
 
     /// In: a short slide from the side of travel, fading up. Out: a quick
     /// fade, gone before the new section is half in, so two sections' text

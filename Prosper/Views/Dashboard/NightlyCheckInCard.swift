@@ -245,6 +245,10 @@ struct WinStrip: View {
                     WinCell(day: day, order: index, wave: celebrating)
                     Text(day.label)
                         .scaledFont(10)
+                        // Seven to a row: shrink at large text rather than
+                        // break a day a letter to a line (UX-27).
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.4)
                         .foregroundStyle(ProsperColor.ink2)
                 }
                 .frame(maxWidth: .infinity)

@@ -204,7 +204,12 @@ struct DashboardView: View {
     /// close off the distracting ones. Both one tap from Today. Lock now opens
     /// the one lock sheet with the block list already in it, then a hold.
     private var actions: some View {
-        HStack(spacing: 10) {
+        // Side by side; one above the other when the text is too large for
+        // two to a row, where the titles broke a letter to a line (UX-27).
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: 10))
+            : AnyLayout(HStackLayout(spacing: 10))
+        return layout {
             actionTile(
                 hasAnyClassification ? "Label" : "Label apps",
                 caption: hasAnyClassification ? "Where it went" : "Start here",
